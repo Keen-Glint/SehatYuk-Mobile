@@ -13,7 +13,9 @@ Future<void> main() async {
   try {
     await dotenv.load(fileName: '.env');
   } on Object catch (error) {
-    debugPrint('Info: .env tidak termuat ($error), menggunakan default API_BASE_URL.');
+    debugPrint(
+      'Info: .env tidak termuat ($error), menggunakan default API_BASE_URL.',
+    );
   }
 
   final TokenStorage tokenStorage = TokenStorage();
@@ -32,5 +34,10 @@ Future<void> main() async {
 
   await authController.bootstrapSession();
 
-  runApp(SehatYukApp(authController: authController));
+  runApp(
+    SehatYukApp(
+      authController: authController,
+      apiClient: apiClient,
+    ),
+  );
 }
