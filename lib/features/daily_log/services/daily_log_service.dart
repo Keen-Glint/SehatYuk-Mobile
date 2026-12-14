@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/master_slugs.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/nutrition_utils.dart';
 import '../../habits/models/weekly_trend.dart';
 import '../models/daily_log_models.dart';
 
@@ -25,6 +26,7 @@ class DailyLogService {
     'pagi',
     'siang',
     'malam',
+    'minuman_camilan',
     'camilan',
   };
 
@@ -38,16 +40,35 @@ class DailyLogService {
     return '$y-$m-$d';
   }
 
-  /// Evaluasi Radar Kebiasaan non-diagnostik (selaras HabitRadarService.php di Laravel)
-  /// digunakan saat endpoint backend belum tersedia / mode penyimpanan perangkat.
+  /// Evaluasi Radar Diet & Kebiasaan non-diagnostik (FR-09 BRD v3.0):
+  /// - Gula harian >= 80% batas harian (menampilkan gram & sdt)
+  /// - Air minum < 50% target setelah pukul 15.00
+  /// - Durasi tidur < target tidur pribadi
+  /// - Belum ada catatan makan hari ini
   static List<RadarCard> evaluateLocalRadar({
     required DailyLogRecord record,
     int targetAirMl = 2000,
     double targetTidurJam = 7.5,
+    int batasGulaGram = 50,
     DateTime? now,
   }) {
     final DateTime clock = now ?? DateTime.now();
     final List<RadarCard> cards = <RadarCard>[];
+
+    if (batasGulaGram > 0 && record.totalGulaGram >= (batasGulaGram * 0.8)) {
+      final bool exceeded = record.totalGulaGram > batasGulaGram;
+      cards.add(
+        RadarCard(
+          code: exceeded ? 'sugar_exceeded' : 'sugar_warning',
+          tone: 'amber',
+          title: exceeded
+              ? 'Asupan Gula Melewati Batas Harian'
+              : 'Asupan Gula Mendekati Batas Harian',
+          message:
+              'Total gula hari ini ${NutritionCalculator.formatSugarWithTeaspoons(record.totalGulaGram)} dari batas ${NutritionCalculator.formatSugarWithTeaspoons(batasGulaGram.toDouble())}. Coba pilih air putih atau menu rendah gula di waktu makan berikutnya.',
+        ),
+      );
+    }
 
     if (clock.hour >= 15 &&
         targetAirMl > 0 &&
@@ -82,7 +103,7 @@ class DailyLogService {
           tone: 'neutral',
           title: 'Catatan Makan Hari Ini',
           message:
-              'Sudah sempat makan? Catat makananmu jika sudah agar sisa anggaran harian tetap terpantau rapi.',
+              'Sudah sempat makan? Catat makananmu jika sudah agar kuota gula, kalori, dan sisa anggaran harian tetap terpantau rapi.',
         ),
       );
     }
@@ -92,9 +113,9 @@ class DailyLogService {
         const RadarCard(
           code: 'on_track',
           tone: 'success',
-          title: 'Ritme Kebiasaan Terjaga',
+          title: 'Ritme Diet & Kebiasaan Terjaga',
           message:
-              'Catatan minum, tidur, dan makan hari ini sudah terisi dengan baik. Pertahankan ritme harianmu.',
+              'Catatan gula, air minum, tidur, dan makan hari ini sudah terpantau baik. Pertahankan ritme harianmu.',
         ),
       );
     }
@@ -102,19 +123,36 @@ class DailyLogService {
     return cards;
   }
 
-  /// Validasi input Food Log sesuai Aturan 5 (Adversarial Cases):
+  /// Validasi input Food Log sesuai Aturan 5 (Adversarial Cases) & FR-07:
   /// - `harga_aktual = 0` diizinkan (masak sendiri dari stok).
   /// - `harga_aktual < 0` wajib ditolak.
+  /// - `porsi <= 0` wajib ditolak.
+  /// - `kaloriPerPorsi < 0` atau `gulaPerPorsiGram < 0` wajib ditolak.
   /// - `menu_id == null` dengan `nama_makanan` kosong wajib ditolak.
   static void validateFoodLogInput({
     required int? menuId,
     required String? namaMakanan,
     required String waktuMakan,
     required int hargaAktual,
+    double porsi = 1.0,
+    int kaloriPerPorsi = 0,
+    double gulaPerPorsiGram = 0.0,
   }) {
     if (hargaAktual < 0) {
       throw const DailyLogValidationException(
         'Harga aktual tidak boleh negatif. Masukkan 0 jika memasak dari stok sendiri.',
+      );
+    }
+
+    if (porsi <= 0) {
+      throw const DailyLogValidationException(
+        'Porsi harus lebih dari 0 (misal 0.5, 1, atau 2).',
+      );
+    }
+
+    if (kaloriPerPorsi < 0 || gulaPerPorsiGram < 0) {
+      throw const DailyLogValidationException(
+        'Nilai kalori dan gula per porsi tidak boleh negatif.',
       );
     }
 
@@ -126,16 +164,14 @@ class DailyLogService {
 
     if (!validWaktuMakan.contains(waktuMakan)) {
       throw const DailyLogValidationException(
-        'Waktu makan tidak valid. Pilih pagi, siang, malam, atau camilan.',
+        'Waktu makan tidak valid. Pilih pagi, siang, malam, atau minuman_camilan.',
       );
     }
   }
 
   static void validateIngredientsSlugs(List<String> slugs) {
-    final Set<String> allowed =
-        MasterSlugs.bahanUtama.map((SlugOption item) => item.slug).toSet();
     for (final String slug in slugs) {
-      if (!allowed.contains(slug)) {
+      if (!MasterSlugs.validIngredientSlugs.contains(slug)) {
         throw DailyLogValidationException(
           'Slug bahan "$slug" tidak termasuk daftar Master Slug baku.',
         );
@@ -167,7 +203,6 @@ class DailyLogService {
         if (error.statusCode != 404 && error.statusCode != null) {
           rethrow;
         }
-        // Fallback ke penyimpanan perangkat saat endpoint /daily-logs/today belum tersedia (404) atau offline.
       }
     }
 
@@ -186,6 +221,12 @@ class DailyLogService {
         'Nilai air minum, tidur, aktivitas, dan anggaran awal tidak boleh negatif.',
       );
     }
+    if (record.beratBadanHariIni != null &&
+        (record.beratBadanHariIni! < 25 || record.beratBadanHariIni! > 250)) {
+      throw const DailyLogValidationException(
+        'Berat badan harian harus berada di rentang 25–250 kg.',
+      );
+    }
 
     validateIngredientsSlugs(record.bahanTersedia);
 
@@ -195,6 +236,7 @@ class DailyLogService {
           '/daily-logs',
           body: <String, Object?>{
             'tanggal': record.tanggal,
+            'berat_badan_hari_ini': record.beratBadanHariIni,
             'air_ml': record.airMl,
             'durasi_tidur': record.durasiTidur,
             'aktivitas_menit': record.aktivitasMenit,
@@ -228,6 +270,9 @@ class DailyLogService {
     required String? namaMakanan,
     required String waktuMakan,
     required int hargaAktual,
+    double porsi = 1.0,
+    int kaloriPerPorsi = 0,
+    double gulaPerPorsiGram = 0.0,
     bool isAuthenticated = false,
   }) async {
     validateFoodLogInput(
@@ -235,7 +280,14 @@ class DailyLogService {
       namaMakanan: namaMakanan,
       waktuMakan: waktuMakan,
       hargaAktual: hargaAktual,
+      porsi: porsi,
+      kaloriPerPorsi: kaloriPerPorsi,
+      gulaPerPorsiGram: gulaPerPorsiGram,
     );
+
+    final int kaloriAktual = (kaloriPerPorsi * porsi).round();
+    final double gulaAktual =
+        double.parse((gulaPerPorsiGram * porsi).toStringAsFixed(1));
 
     if (isAuthenticated) {
       try {
@@ -246,6 +298,9 @@ class DailyLogService {
             'menu_id': menuId,
             'nama_makanan': namaMakanan?.trim(),
             'waktu_makan': waktuMakan,
+            'porsi': porsi,
+            'kalori_aktual': kaloriAktual,
+            'gula_aktual_gram': gulaAktual,
             'harga_aktual': hargaAktual,
           },
           requiresAuth: true,
@@ -272,6 +327,9 @@ class DailyLogService {
       menuId: menuId,
       namaMakanan: namaMakanan?.trim(),
       waktuMakan: waktuMakan,
+      porsi: porsi,
+      kaloriAktual: kaloriAktual,
+      gulaAktualGram: gulaAktual,
       hargaAktual: hargaAktual,
       createdAt: DateTime.now().toIso8601String(),
     );

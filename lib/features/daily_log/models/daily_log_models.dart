@@ -5,13 +5,19 @@ class FoodLogEntry {
     required this.hargaAktual,
     this.menuId,
     this.namaMakanan,
+    this.porsi = 1.0,
+    this.kaloriAktual = 0,
+    this.gulaAktualGram = 0.0,
     this.createdAt,
   });
 
   final String id;
   final int? menuId;
   final String? namaMakanan;
-  final String waktuMakan; // 'pagi' | 'siang' | 'malam' | 'camilan'
+  final String waktuMakan; // 'pagi' | 'siang' | 'malam' | 'minuman_camilan' | 'camilan'
+  final double porsi;
+  final int kaloriAktual;
+  final double gulaAktualGram;
   final int hargaAktual;
   final String? createdAt;
 
@@ -29,7 +35,7 @@ class FoodLogEntry {
         'pagi' => 'Sarapan',
         'siang' => 'Makan Siang',
         'malam' => 'Makan Malam',
-        'camilan' => 'Camilan / Minuman',
+        'minuman_camilan' || 'camilan' => 'Minuman / Camilan',
         _ => waktuMakan,
       };
 
@@ -38,6 +44,9 @@ class FoodLogEntry {
         'menu_id': menuId,
         'nama_makanan': namaMakanan,
         'waktu_makan': waktuMakan,
+        'porsi': porsi,
+        'kalori_aktual': kaloriAktual,
+        'gula_aktual_gram': gulaAktualGram,
         'harga_aktual': hargaAktual,
         'created_at': createdAt,
       };
@@ -48,6 +57,9 @@ class FoodLogEntry {
       menuId: _parseNullableInt(json['menu_id']),
       namaMakanan: (json['nama_makanan'] as String?)?.trim(),
       waktuMakan: (json['waktu_makan'] as String?)?.trim() ?? 'siang',
+      porsi: _parseDouble(json['porsi'], fallback: 1.0),
+      kaloriAktual: _parseInt(json['kalori_aktual']),
+      gulaAktualGram: _parseDouble(json['gula_aktual_gram']),
       hargaAktual: _parseInt(json['harga_aktual']),
       createdAt: (json['created_at'] as String?)?.trim(),
     );
@@ -63,10 +75,12 @@ class DailyLogRecord {
     required this.budgetAwal,
     required this.bahanTersedia,
     required this.foodLogs,
+    this.beratBadanHariIni,
     this.isLocalOnly = false,
   });
 
   final String tanggal; // YYYY-MM-DD
+  final double? beratBadanHariIni;
   final int airMl;
   final double durasiTidur;
   final int aktivitasMenit;
@@ -80,6 +94,20 @@ class DailyLogRecord {
         (int sum, FoodLogEntry item) => sum + item.hargaAktual,
       );
 
+  int get totalKalori => foodLogs.fold<int>(
+        0,
+        (int sum, FoodLogEntry item) => sum + item.kaloriAktual,
+      );
+
+  double get totalGulaGram => double.parse(
+        foodLogs
+            .fold<double>(
+              0.0,
+              (double sum, FoodLogEntry item) => sum + item.gulaAktualGram,
+            )
+            .toStringAsFixed(1),
+      );
+
   /// Sisa anggaran tampil jujur (boleh negatif saat over_budget, tidak dipaksa 0).
   int get sisaAnggaran => budgetAwal - totalPengeluaran;
 
@@ -89,8 +117,17 @@ class DailyLogRecord {
     return 'safe';
   }
 
+  /// Status kuota gizi (FR-08): 'aman' (< 80%), 'waspada' (80%–100%), 'melewati_batas' (> 100%).
+  static String resolveQuotaStatus(double consumed, double limit) {
+    if (limit <= 0) return 'aman';
+    if (consumed > limit) return 'melewati_batas';
+    if (consumed >= limit * 0.8) return 'waspada';
+    return 'aman';
+  }
+
   DailyLogRecord copyWith({
     String? tanggal,
+    double? beratBadanHariIni,
     int? airMl,
     double? durasiTidur,
     int? aktivitasMenit,
@@ -101,6 +138,7 @@ class DailyLogRecord {
   }) {
     return DailyLogRecord(
       tanggal: tanggal ?? this.tanggal,
+      beratBadanHariIni: beratBadanHariIni ?? this.beratBadanHariIni,
       airMl: airMl ?? this.airMl,
       durasiTidur: durasiTidur ?? this.durasiTidur,
       aktivitasMenit: aktivitasMenit ?? this.aktivitasMenit,
@@ -113,6 +151,7 @@ class DailyLogRecord {
 
   Map<String, Object?> toJson() => <String, Object?>{
         'tanggal': tanggal,
+        'berat_badan_hari_ini': beratBadanHariIni,
         'air_ml': airMl,
         'durasi_tidur': durasiTidur,
         'aktivitas_menit': aktivitasMenit,
@@ -158,6 +197,7 @@ class DailyLogRecord {
 
     return DailyLogRecord(
       tanggal: (json['tanggal'] as String?)?.trim() ?? '',
+      beratBadanHariIni: _parseNullableDouble(json['berat_badan_hari_ini']),
       airMl: _parseInt(json['air_ml']),
       durasiTidur: _parseDouble(json['durasi_tidur']),
       aktivitasMenit: _parseInt(json['aktivitas_menit']),
@@ -189,4 +229,12 @@ double _parseDouble(Object? value, {double fallback = 0.0}) {
   if (value is num) return value.toDouble();
   if (value is String) return double.tryParse(value) ?? fallback;
   return fallback;
+}
+
+double? _parseNullableDouble(Object? value) {
+  if (value == null) return null;
+  if (value is double) return value;
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value);
+  return null;
 }

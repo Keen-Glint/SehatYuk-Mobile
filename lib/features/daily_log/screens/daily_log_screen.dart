@@ -4,6 +4,7 @@ import '../../../core/constants/master_slugs.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/nutrition_utils.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../habits/models/weekly_trend.dart';
@@ -24,12 +25,19 @@ class DailyLogScreen extends StatefulWidget {
 }
 
 class _DailyLogScreenState extends State<DailyLogScreen> {
+  final TextEditingController _bbController = TextEditingController();
   final TextEditingController _airController = TextEditingController();
   final TextEditingController _tidurController = TextEditingController();
   final TextEditingController _aktivitasController = TextEditingController();
   final TextEditingController _budgetController = TextEditingController();
 
   final TextEditingController _foodNameController = TextEditingController();
+  final TextEditingController _foodPorsiController =
+      TextEditingController(text: '1');
+  final TextEditingController _foodKaloriController =
+      TextEditingController(text: '0');
+  final TextEditingController _foodGulaController =
+      TextEditingController(text: '0');
   final TextEditingController _foodPriceController =
       TextEditingController(text: '0');
 
@@ -49,11 +57,15 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
   @override
   void dispose() {
     widget.controller.removeListener(_onControllerUpdated);
+    _bbController.dispose();
     _airController.dispose();
     _tidurController.dispose();
     _aktivitasController.dispose();
     _budgetController.dispose();
     _foodNameController.dispose();
+    _foodPorsiController.dispose();
+    _foodKaloriController.dispose();
+    _foodGulaController.dispose();
     _foodPriceController.dispose();
     super.dispose();
   }
@@ -67,6 +79,9 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
   }
 
   void _populateForm(DailyLogRecord record) {
+    _bbController.text = record.beratBadanHariIni == null
+        ? ''
+        : record.beratBadanHariIni!.toStringAsFixed(1);
     _airController.text = '${record.airMl}';
     _tidurController.text = record.durasiTidur == 0
         ? ''
@@ -84,6 +99,9 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
   }
 
   Future<void> _saveCheckIn() async {
+    final double? bb = _bbController.text.trim().isEmpty
+        ? null
+        : double.tryParse(_bbController.text.trim().replaceAll(',', '.'));
     final int? airMl = int.tryParse(_airController.text.trim());
     final double? tidur = _tidurController.text.trim().isEmpty
         ? 0.0
@@ -91,13 +109,14 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
     final int? aktivitas = int.tryParse(_aktivitasController.text.trim());
     final int? budgetAwal = int.tryParse(_budgetController.text.trim());
 
-    if (airMl == null ||
+    if ((_bbController.text.trim().isNotEmpty && bb == null) ||
+        airMl == null ||
         tidur == null ||
         aktivitas == null ||
         budgetAwal == null) {
       setState(() {
         _checkInFeedback =
-            'Pastikan air, durasi tidur, aktivitas, dan anggaran diisi dengan angka yang valid.';
+            'Pastikan BB, air, durasi tidur, aktivitas, dan anggaran diisi dengan angka yang valid.';
       });
       return;
     }
@@ -106,6 +125,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
 
     try {
       await widget.controller.saveCheckIn(
+        beratBadanHariIni: bb,
         airMl: airMl,
         durasiTidur: tidur,
         aktivitasMenit: aktivitas,
@@ -129,10 +149,17 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
   }
 
   Future<void> _submitFoodLog() async {
+    final double? porsi =
+        double.tryParse(_foodPorsiController.text.trim().replaceAll(',', '.'));
+    final int? kalori = int.tryParse(_foodKaloriController.text.trim());
+    final double? gula =
+        double.tryParse(_foodGulaController.text.trim().replaceAll(',', '.'));
     final int? harga = int.tryParse(_foodPriceController.text.trim());
-    if (harga == null) {
+
+    if (porsi == null || kalori == null || gula == null || harga == null) {
       setState(() {
-        _foodFormError = 'Masukkan angka harga aktual (0 jika masak dari stok).';
+        _foodFormError =
+            'Masukkan angka yang valid untuk porsi, kalori, gula, dan harga aktual.';
       });
       return;
     }
@@ -145,13 +172,19 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
         namaMakanan: _foodNameController.text,
         waktuMakan: _selectedWaktuMakan,
         hargaAktual: harga,
+        porsi: porsi,
+        kaloriPerPorsi: kalori,
+        gulaPerPorsiGram: gula,
       );
       if (!mounted) return;
       _foodNameController.clear();
+      _foodPorsiController.text = '1';
+      _foodKaloriController.text = '0';
+      _foodGulaController.text = '0';
       _foodPriceController.text = '0';
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Catatan makan berhasil ditambahkan.'),
+          content: Text('Catatan makan & gula berhasil ditambahkan.'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -196,6 +229,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
           record: record,
           targetAirMl: widget.controller.targetAirMl,
           targetTidurJam: widget.controller.targetTidurJam,
+          batasGulaGram: widget.controller.batasGulaGram,
         );
 
         return RefreshIndicator(
@@ -206,7 +240,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: <Widget>[
-              _buildBudgetSummaryCard(record),
+              _buildQuotaSummaryCard(record),
               const SizedBox(height: 14),
               _buildRadarSection(radarCards),
               const SizedBox(height: 16),
@@ -222,12 +256,22 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
     );
   }
 
-  Widget _buildBudgetSummaryCard(DailyLogRecord record) {
-    final (BadgeTone tone, String label) = switch (record.budgetStatus) {
+  Widget _buildQuotaSummaryCard(DailyLogRecord record) {
+    final (BadgeTone budgetTone, String budgetLabel) =
+        switch (record.budgetStatus) {
       'over_budget' => (BadgeTone.rose, 'Melewati Anggaran'),
       'survival_mode' => (BadgeTone.amber, 'Mode Tanggal Tua'),
       _ => (BadgeTone.emerald, 'Anggaran Aman'),
     };
+
+    final String sugarStatus = DailyLogRecord.resolveQuotaStatus(
+      record.totalGulaGram,
+      widget.controller.batasGulaGram.toDouble(),
+    );
+    final String calorieStatus = DailyLogRecord.resolveQuotaStatus(
+      record.totalKalori.toDouble(),
+      widget.controller.targetKaloriKkal.toDouble(),
+    );
 
     return Card(
       child: Padding(
@@ -237,24 +281,21 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
           children: <Widget>[
             Row(
               children: <Widget>[
-                StatusBadge(label: label, tone: tone),
+                StatusBadge(label: budgetLabel, tone: budgetTone),
                 const Spacer(),
-                if (record.isLocalOnly)
-                  const StatusBadge(
-                    label: 'Tersimpan di Perangkat',
-                    tone: BadgeTone.neutral,
-                  )
-                else
-                  const StatusBadge(
-                    label: 'Tersinkron API',
-                    tone: BadgeTone.primary,
-                  ),
+                StatusBadge(
+                  label: record.isLocalOnly
+                      ? 'Tersimpan di Perangkat'
+                      : 'Tersinkron API',
+                  tone:
+                      record.isLocalOnly ? BadgeTone.neutral : BadgeTone.primary,
+                ),
               ],
             ),
             const SizedBox(height: 12),
-            Text(
+            const Text(
               'Sisa Anggaran Hari Ini',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textMuted,
@@ -272,27 +313,35 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                     : AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    'Budget awal: ${formatRupiah(record.budgetAwal)}',
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-                Text(
-                  'Terpakai: ${formatRupiah(record.totalPengeluaran)}',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 6),
+            Text(
+              'Budget awal ${formatRupiah(record.budgetAwal)} • Terpakai ${formatRupiah(record.totalPengeluaran)}',
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 14),
+            const Divider(),
+            const SizedBox(height: 12),
+            _QuotaProgressRow(
+              label: 'Kuota Gula Harian',
+              valueText:
+                  '${NutritionCalculator.formatSugarWithTeaspoons(record.totalGulaGram)} / ${widget.controller.batasGulaGram} g',
+              ratio: widget.controller.batasGulaGram > 0
+                  ? (record.totalGulaGram / widget.controller.batasGulaGram)
+                  : 0.0,
+              status: sugarStatus,
+            ),
+            const SizedBox(height: 12),
+            _QuotaProgressRow(
+              label: 'Kuota Kalori Harian',
+              valueText:
+                  '${record.totalKalori} / ${widget.controller.targetKaloriKkal} kkal',
+              ratio: widget.controller.targetKaloriKkal > 0
+                  ? (record.totalKalori / widget.controller.targetKaloriKkal)
+                  : 0.0,
+              status: calorieStatus,
             ),
           ],
         ),
@@ -305,7 +354,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         const Text(
-          'Radar Kebiasaan Hari Ini (Non-Diagnostik)',
+          'Radar Diet & Kebiasaan (Non-Diagnostik)',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -388,6 +437,17 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            TextField(
+              key: const Key('checkin_bb_input'),
+              controller: _bbController,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                labelText: 'Berat Badan Hari Ini (kg, opsional)',
+                hintText: 'Contoh: 64.5',
+              ),
+            ),
+            const SizedBox(height: 12),
             Row(
               children: <Widget>[
                 Expanded(
@@ -450,7 +510,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
             ),
             const SizedBox(height: 14),
             const Text(
-              'Bahan Tersedia Hari Ini (Master Slug)',
+              'Bahan Sehat Tersedia Hari Ini (Master Slug)',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -540,7 +600,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             const StatusBadge(
-              label: 'Langkah 2 • Catat Makan (Food Log)',
+              label: 'Langkah 2 • Catat Makan & Gula (Diet Log)',
               tone: BadgeTone.emerald,
             ),
             const SizedBox(height: 10),
@@ -560,7 +620,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                 ('pagi', 'Pagi'),
                 ('siang', 'Siang'),
                 ('malam', 'Malam'),
-                ('camilan', 'Camilan'),
+                ('minuman_camilan', 'Minuman / Camilan'),
               ].map(((String, String) item) {
                 final bool selected = _selectedWaktuMakan == item.$1;
                 return InkWell(
@@ -604,8 +664,50 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
               controller: _foodNameController,
               decoration: const InputDecoration(
                 labelText: 'Nama Makanan / Minuman',
-                hintText: 'Contoh: Nasi Telur Orak-Arik',
+                hintText: 'Contoh: Es Kopi Susu Gula Aren / Nasi Dada Ayam',
               ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    key: const Key('food_porsi_input'),
+                    controller: _foodPorsiController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Porsi',
+                      hintText: '1',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    key: const Key('food_kalori_input'),
+                    controller: _foodKaloriController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Kalori/porsi',
+                      hintText: '350',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    key: const Key('food_gula_input'),
+                    controller: _foodGulaController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Gula/porsi (g)',
+                      hintText: '12',
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             Row(
@@ -671,7 +773,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
               children: <Widget>[
                 const Expanded(
                   child: Text(
-                    'Riwayat Makan Hari Ini',
+                    'Riwayat Makan & Gula Hari Ini',
                     style: TextStyle(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
@@ -716,14 +818,14 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                entry.displayName,
+                                '${entry.displayName} (${entry.porsi % 1 == 0 ? entry.porsi.toInt() : entry.porsi} porsi)',
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: 3),
                               Text(
                                 '${entry.waktuMakanLabel} • ${entry.hargaAktual == 0 ? 'Rp0 (Stok)' : formatRupiah(entry.hargaAktual)}',
                                 style: const TextStyle(
@@ -731,6 +833,18 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                                   color: AppColors.textSecondary,
                                 ),
                               ),
+                              if (entry.kaloriAktual > 0 ||
+                                  entry.gulaAktualGram > 0) ...<Widget>[
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${entry.kaloriAktual} kkal • Gula ${NutritionCalculator.formatSugarWithTeaspoons(entry.gulaAktualGram)}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -755,6 +869,81 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _QuotaProgressRow extends StatelessWidget {
+  const _QuotaProgressRow({
+    required this.label,
+    required this.valueText,
+    required this.ratio,
+    required this.status,
+  });
+
+  final String label;
+  final String valueText;
+  final double ratio;
+  final String status; // 'aman' | 'waspada' | 'melewati_batas'
+
+  @override
+  Widget build(BuildContext context) {
+    final (BadgeTone tone, String statusLabel, Color barColor) =
+        switch (status) {
+      'melewati_batas' => (
+          BadgeTone.rose,
+          'Melewati Batas',
+          AppColors.roseText,
+        ),
+      'waspada' => (
+          BadgeTone.amber,
+          'Waspada',
+          AppColors.amberDot,
+        ),
+      _ => (
+          BadgeTone.emerald,
+          'Aman',
+          AppColors.emeraldText,
+        ),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+            StatusBadge(label: statusLabel, tone: tone),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: ratio.clamp(0.0, 1.0),
+            minHeight: 8,
+            backgroundColor: AppColors.surfaceMuted,
+            color: barColor,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          valueText,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
     );
   }
 }

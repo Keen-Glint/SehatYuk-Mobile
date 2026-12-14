@@ -19,6 +19,9 @@ import 'features/home/screens/home_screen.dart';
 import 'features/home/services/home_service.dart';
 import 'features/pantry/screens/pantry_screen.dart';
 import 'features/pantry/services/pantry_service.dart';
+import 'features/profile/screens/profile_screen.dart';
+import 'features/profile/services/profile_service.dart';
+import 'features/profile/state/profile_controller.dart';
 
 class SehatYukApp extends StatefulWidget {
   const SehatYukApp({
@@ -37,20 +40,29 @@ class SehatYukApp extends StatefulWidget {
 }
 
 class _SehatYukAppState extends State<SehatYukApp> {
+  late final ProfileController _profileController;
   late final DailyLogController _dailyLogController;
 
   @override
   void initState() {
     super.initState();
+    _profileController = ProfileController(
+      service: ProfileService(widget.apiClient),
+      authController: widget.authController,
+    );
+    _profileController.loadProfile();
+
     _dailyLogController = DailyLogController(
       service: DailyLogService(widget.apiClient),
       authController: widget.authController,
+      profileController: _profileController,
     );
   }
 
   @override
   void dispose() {
     _dailyLogController.dispose();
+    _profileController.dispose();
     super.dispose();
   }
 
@@ -62,6 +74,7 @@ class _SehatYukAppState extends State<SehatYukApp> {
       theme: AppTheme.light(useGoogleFonts: widget.useGoogleFonts),
       home: MainShell(
         authController: widget.authController,
+        profileController: _profileController,
         homeService: HomeService(widget.apiClient),
         pantryService: PantryService(widget.apiClient),
         dailyLogController: _dailyLogController,
@@ -76,6 +89,7 @@ class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
     required this.authController,
+    required this.profileController,
     required this.homeService,
     required this.pantryService,
     required this.dailyLogController,
@@ -84,6 +98,7 @@ class MainShell extends StatefulWidget {
   });
 
   final AuthController authController;
+  final ProfileController profileController;
   final HomeService homeService;
   final PantryService pantryService;
   final DailyLogController dailyLogController;
@@ -102,6 +117,16 @@ class _MainShellState extends State<MainShell> {
       MaterialPageRoute<bool>(
         builder: (BuildContext context) => AuthScreen(
           authController: widget.authController,
+        ),
+      ),
+    );
+  }
+
+  void _openProfileScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => ProfileScreen(
+          controller: widget.profileController,
         ),
       ),
     );
@@ -154,8 +179,17 @@ class _MainShellState extends State<MainShell> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const BrandLogo(),
+            title: const BrandLogo(
+              subtitle: 'Proporsi Ideal • Gula Terkontrol',
+            ),
             actions: <Widget>[
+              IconButton(
+                key: const Key('appbar_profile_button'),
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                tooltip: 'Profil Tubuh & Target Gizi',
+                onPressed: _openProfileScreen,
+                icon: const Icon(Icons.monitor_weight_outlined),
+              ),
               Padding(
                 padding: const EdgeInsets.only(right: 12),
                 child: user != null

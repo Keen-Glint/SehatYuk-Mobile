@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/master_slugs.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/nutrition_utils.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../models/menu_item.dart';
 
@@ -22,19 +23,27 @@ Future<void> showMenuDetailSheet(
     builder: (BuildContext sheetContext) {
       return DraggableScrollableSheet(
         expand: false,
-        initialChildSize: 0.72,
+        initialChildSize: 0.75,
         minChildSize: 0.45,
         maxChildSize: 0.92,
         builder: (BuildContext context, ScrollController scrollController) {
           final String tierLabel = switch (menu.tier) {
             'tier_1' => 'Tier 1 • Siap Masak',
             'tier_2' => 'Tier 2 • Beli Tambahan',
-            'tier_3' => 'Tier 3 • Terpaksa Beli / Warteg',
-            _ => menu.isWarteg ? 'Opsi Warteg / Beli' : 'Menu Masak Kos',
+            'tier_3' => 'Tier 3 • Beli Sehat / Warteg',
+            _ => menu.isWarteg ? 'Opsi Beli / Warteg' : 'Menu Masak Sendiri',
           };
 
           final BadgeTone categoryTone =
               menu.isWarteg ? BadgeTone.amber : BadgeTone.primary;
+
+          final String? sugarLevel = menu.resolvedSugarLevel;
+          final BadgeTone sugarTone = switch (sugarLevel) {
+            'rendah' => BadgeTone.emerald,
+            'sedang' => BadgeTone.amber,
+            'tinggi' => BadgeTone.rose,
+            _ => BadgeTone.neutral,
+          };
 
           return Column(
             children: <Widget>[
@@ -61,6 +70,14 @@ Future<void> showMenuDetailSheet(
                             runSpacing: 6,
                             children: <Widget>[
                               StatusBadge(label: tierLabel, tone: categoryTone),
+                              if (sugarLevel != null)
+                                StatusBadge(
+                                  label: NutritionCalculator.sugarLevelLabel(
+                                    sugarLevel,
+                                  ),
+                                  tone: sugarTone,
+                                  showDot: true,
+                                ),
                               if (menu.tag != null && menu.tag!.isNotEmpty)
                                 StatusBadge(
                                   label: menu.tag!,
@@ -92,7 +109,7 @@ Future<void> showMenuDetailSheet(
                     const SizedBox(height: 6),
                     Text(
                       menu.estimasiHarga == 0
-                          ? 'Estimasi Rp0 (masak dari stok kos)'
+                          ? 'Estimasi Rp0 (masak dari stok sendiri)'
                           : 'Estimasi biaya: ${formatRupiah(menu.estimasiHarga)}',
                       style: TextStyle(
                         fontSize: 14,
@@ -102,6 +119,54 @@ Future<void> showMenuDetailSheet(
                             : AppColors.primary,
                       ),
                     ),
+                    if (menu.hasNutritionData) ...<Widget>[
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            const Text(
+                              'Informasi Gizi & Indikator Gula (Per Porsi)',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: <Widget>[
+                                if (menu.kaloriKkal != null)
+                                  StatusBadge(
+                                    label: '${menu.kaloriKkal} kkal',
+                                    tone: BadgeTone.primary,
+                                  ),
+                                if (menu.proteinGram != null)
+                                  StatusBadge(
+                                    label:
+                                        'Protein ${menu.proteinGram!.toStringAsFixed(1)} g',
+                                    tone: BadgeTone.emerald,
+                                  ),
+                                if (menu.gulaGram != null)
+                                  StatusBadge(
+                                    label:
+                                        'Gula ${NutritionCalculator.formatSugarWithTeaspoons(menu.gulaGram!)}',
+                                    tone: sugarTone,
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     Text(
                       menu.deskripsi,
