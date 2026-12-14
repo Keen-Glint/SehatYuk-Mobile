@@ -7,8 +7,12 @@ import 'core/widgets/state_views.dart';
 import 'features/auth/models/auth_user.dart';
 import 'features/auth/screens/auth_screen.dart';
 import 'features/auth/state/auth_controller.dart';
+import 'features/compare/models/menu_item.dart';
 import 'features/compare/screens/compare_screen.dart';
 import 'features/compare/services/menu_service.dart';
+import 'features/daily_log/screens/daily_log_screen.dart';
+import 'features/daily_log/services/daily_log_service.dart';
+import 'features/daily_log/state/daily_log_controller.dart';
 import 'features/habits/screens/habits_screen.dart';
 import 'features/habits/services/habits_service.dart';
 import 'features/home/screens/home_screen.dart';
@@ -16,7 +20,7 @@ import 'features/home/services/home_service.dart';
 import 'features/pantry/screens/pantry_screen.dart';
 import 'features/pantry/services/pantry_service.dart';
 
-class SehatYukApp extends StatelessWidget {
+class SehatYukApp extends StatefulWidget {
   const SehatYukApp({
     super.key,
     required this.authController,
@@ -29,17 +33,40 @@ class SehatYukApp extends StatelessWidget {
   final bool useGoogleFonts;
 
   @override
+  State<SehatYukApp> createState() => _SehatYukAppState();
+}
+
+class _SehatYukAppState extends State<SehatYukApp> {
+  late final DailyLogController _dailyLogController;
+
+  @override
+  void initState() {
+    super.initState();
+    _dailyLogController = DailyLogController(
+      service: DailyLogService(widget.apiClient),
+      authController: widget.authController,
+    );
+  }
+
+  @override
+  void dispose() {
+    _dailyLogController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'SehatYuk',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(useGoogleFonts: useGoogleFonts),
+      theme: AppTheme.light(useGoogleFonts: widget.useGoogleFonts),
       home: MainShell(
-        authController: authController,
-        homeService: HomeService(apiClient),
-        pantryService: PantryService(apiClient),
-        menuService: MenuService(apiClient),
-        habitsService: HabitsService(apiClient),
+        authController: widget.authController,
+        homeService: HomeService(widget.apiClient),
+        pantryService: PantryService(widget.apiClient),
+        dailyLogController: _dailyLogController,
+        menuService: MenuService(widget.apiClient),
+        habitsService: HabitsService(widget.apiClient),
       ),
     );
   }
@@ -51,6 +78,7 @@ class MainShell extends StatefulWidget {
     required this.authController,
     required this.homeService,
     required this.pantryService,
+    required this.dailyLogController,
     required this.menuService,
     required this.habitsService,
   });
@@ -58,6 +86,7 @@ class MainShell extends StatefulWidget {
   final AuthController authController;
   final HomeService homeService;
   final PantryService pantryService;
+  final DailyLogController dailyLogController;
   final MenuService menuService;
   final HabitsService habitsService;
 
@@ -84,6 +113,10 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
+  Future<void> _handleQuickLogMenu(MenuItem menu) {
+    return widget.dailyLogController.quickLogMenu(menu);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -101,9 +134,17 @@ class _MainShellState extends State<MainShell> {
           HomeScreen(
             homeService: widget.homeService,
             onNavigateTab: _selectTab,
+            onLogMenu: _handleQuickLogMenu,
           ),
-          PantryScreen(pantryService: widget.pantryService),
-          CompareScreen(menuService: widget.menuService),
+          PantryScreen(
+            pantryService: widget.pantryService,
+            onLogMenu: _handleQuickLogMenu,
+          ),
+          DailyLogScreen(controller: widget.dailyLogController),
+          CompareScreen(
+            menuService: widget.menuService,
+            onLogMenu: _handleQuickLogMenu,
+          ),
           HabitsScreen(
             habitsService: widget.habitsService,
             authController: widget.authController,
@@ -173,9 +214,14 @@ class _MainShellState extends State<MainShell> {
                   label: 'Stok & Alat',
                 ),
                 NavigationDestination(
+                  icon: Icon(Icons.edit_note_outlined),
+                  selectedIcon: Icon(Icons.edit_note_rounded),
+                  label: 'Catat',
+                ),
+                NavigationDestination(
                   icon: Icon(Icons.restaurant_menu_outlined),
                   selectedIcon: Icon(Icons.restaurant_menu_rounded),
-                  label: 'Masak vs Beli',
+                  label: 'Katalog',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.favorite_outline_rounded),

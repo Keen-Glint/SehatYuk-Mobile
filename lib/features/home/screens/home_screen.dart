@@ -18,10 +18,12 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.homeService,
     required this.onNavigateTab,
+    this.onLogMenu,
   });
 
   final HomeService homeService;
   final ValueChanged<int> onNavigateTab;
+  final Future<void> Function(MenuItem menu)? onLogMenu;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -128,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _SectionHeader(
             title: 'Cuplikan Menu 3-Tier',
             actionLabel: 'Lihat Semua',
-            onAction: () => widget.onNavigateTab(2),
+            onAction: () => widget.onNavigateTab(3),
           ),
           const SizedBox(height: 10),
           if (summary.featuredMenus.isEmpty)
@@ -142,7 +144,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: _FeaturedMenuCard(
                   menu: menu,
-                  onTap: () => showMenuDetailSheet(context, menu),
+                  onTap: () => showMenuDetailSheet(
+                    context,
+                    menu,
+                    onLogMenu: widget.onLogMenu,
+                  ),
                 ),
               ),
             ),
@@ -150,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _SectionHeader(
             title: 'Artikel Edukasi Terbaru',
             actionLabel: 'Buka Artikel',
-            onAction: () => widget.onNavigateTab(3),
+            onAction: () => widget.onNavigateTab(4),
           ),
           const SizedBox(height: 10),
           if (summary.latestArticles.isEmpty)
@@ -216,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => widget.onNavigateTab(2),
+                    onPressed: () => widget.onNavigateTab(3),
                     child: const Text('Masak vs Beli'),
                   ),
                 ),

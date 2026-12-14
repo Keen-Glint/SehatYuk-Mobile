@@ -262,7 +262,11 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: navBar, matching: find.text('Masak vs Beli')),
+        find.descendant(of: navBar, matching: find.text('Catat')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: navBar, matching: find.text('Katalog')),
         findsOneWidget,
       );
       expect(

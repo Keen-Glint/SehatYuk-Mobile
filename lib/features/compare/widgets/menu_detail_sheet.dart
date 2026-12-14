@@ -6,7 +6,11 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../models/menu_item.dart';
 
-Future<void> showMenuDetailSheet(BuildContext context, MenuItem menu) {
+Future<void> showMenuDetailSheet(
+  BuildContext context,
+  MenuItem menu, {
+  Future<void> Function(MenuItem menu)? onLogMenu,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -218,6 +222,30 @@ Future<void> showMenuDetailSheet(BuildContext context, MenuItem menu) {
                             color: AppColors.textPrimary,
                             height: 1.55,
                           ),
+                        ),
+                      ),
+                    ],
+                    if (onLogMenu != null) ...<Widget>[
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          key: const Key('quick_log_menu_button'),
+                          onPressed: () async {
+                            await onLogMenu(menu);
+                            if (!sheetContext.mounted) return;
+                            Navigator.of(sheetContext).pop();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  '"${menu.namaMenu}" dicatat ke Log Makan hari ini.',
+                                ),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.add_task_rounded, size: 18),
+                          label: const Text('Catat Menu Ini ke Log Makan'),
                         ),
                       ),
                     ],

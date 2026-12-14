@@ -14,9 +14,11 @@ class CompareScreen extends StatefulWidget {
   const CompareScreen({
     super.key,
     required this.menuService,
+    this.onLogMenu,
   });
 
   final MenuService menuService;
+  final Future<void> Function(MenuItem menu)? onLogMenu;
 
   @override
   State<CompareScreen> createState() => _CompareScreenState();
@@ -204,7 +206,11 @@ class _CompareScreenState extends State<CompareScreen> {
           final MenuItem menu = _menus[index];
           return Card(
             child: InkWell(
-              onTap: () => showMenuDetailSheet(context, menu),
+              onTap: () => showMenuDetailSheet(
+                context,
+                menu,
+                onLogMenu: widget.onLogMenu,
+              ),
               borderRadius: BorderRadius.circular(16),
               child: Padding(
                 padding: const EdgeInsets.all(14),

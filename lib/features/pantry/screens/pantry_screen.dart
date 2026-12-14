@@ -15,9 +15,11 @@ class PantryScreen extends StatefulWidget {
   const PantryScreen({
     super.key,
     required this.pantryService,
+    this.onLogMenu,
   });
 
   final PantryService pantryService;
+  final Future<void> Function(MenuItem menu)? onLogMenu;
 
   @override
   State<PantryScreen> createState() => _PantryScreenState();
@@ -392,7 +394,11 @@ class _PantryScreenState extends State<PantryScreen> {
               tone: tier.tone,
               isPrimary: tier.id == result.primaryTier,
               menus: tier.items,
-              onMenuTap: (MenuItem menu) => showMenuDetailSheet(context, menu),
+              onMenuTap: (MenuItem menu) => showMenuDetailSheet(
+                context,
+                menu,
+                onLogMenu: widget.onLogMenu,
+              ),
             ),
           ),
         )
