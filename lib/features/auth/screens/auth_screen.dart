@@ -301,9 +301,12 @@ class _AuthScreenState extends State<AuthScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const StatusBadge(
-              label: 'Akses Akun SehatYuk',
-              tone: BadgeTone.primary,
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: StatusBadge(
+                label: 'Akses Akun SehatYuk',
+                tone: BadgeTone.primary,
+              ),
             ),
             const SizedBox(height: 12),
             Text(

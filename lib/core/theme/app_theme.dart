@@ -154,13 +154,15 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        height: 68,
+        height: 66,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         indicatorColor: AppColors.primarySoft,
         labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
           (Set<WidgetState> states) {
             final bool selected = states.contains(WidgetState.selected);
             return TextStyle(
-              fontSize: 11,
+              fontSize: 10.5,
+              overflow: TextOverflow.ellipsis,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               color: selected ? AppColors.primary : AppColors.textSecondary,
             );
@@ -170,7 +172,7 @@ class AppTheme {
           (Set<WidgetState> states) {
             final bool selected = states.contains(WidgetState.selected);
             return IconThemeData(
-              size: 22,
+              size: 21,
               color: selected ? AppColors.primary : AppColors.textSecondary,
             );
           },

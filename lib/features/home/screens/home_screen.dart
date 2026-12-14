@@ -4,6 +4,7 @@ import '../../../core/constants/master_slugs.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/nutrition_utils.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../compare/models/menu_item.dart';
@@ -90,49 +91,18 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
-          _buildHeroCard(summary.stats),
-          const SizedBox(height: 16),
+          _buildHeroCard(),
+          const SizedBox(height: 14),
           _buildStatsGrid(summary.stats),
+          const SizedBox(height: 16),
+          _buildCompactBudgetGuideCard(summary.stats.batasTanggalTua),
           const SizedBox(height: 20),
-          const Text(
-            'Status Anggaran Harian',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 10),
-          _BudgetStatusTile(
-            label: 'Aman',
-            range: '≥ ${formatRupiah(summary.stats.batasTanggalTua)}',
-            description:
-                'Rekomendasi 3-tier tampil lengkap mulai dari Siap Masak, Beli Tambahan Ringan, hingga opsi Warteg.',
-            tone: BadgeTone.emerald,
-          ),
-          const SizedBox(height: 10),
-          _BudgetStatusTile(
-            label: 'Mode Tanggal Tua',
-            range: 'Rp0 – ${formatRupiah(summary.stats.batasTanggalTua - 1)}',
-            description:
-                'Aktif otomatis menyorot menu stok Rp0 dan pilihan warteg ramah kantong di bawah ${formatRupiah(summary.stats.batasTanggalTua)} secara suportif.',
-            tone: BadgeTone.amber,
-          ),
-          const SizedBox(height: 10),
-          const _BudgetStatusTile(
-            label: 'Melewati Anggaran',
-            range: '< Rp0',
-            description:
-                'Menampilkan selisih secara transparan tanpa memaksa angka jadi nol serta memprioritaskan olahan stok Rp0.',
-            tone: BadgeTone.rose,
-          ),
-          const SizedBox(height: 22),
           _SectionHeader(
-            title: 'Cuplikan Menu 3-Tier',
+            title: 'Pilihan Menu Sehat',
             actionLabel: 'Lihat Semua',
             onAction: () => widget.onNavigateTab(3),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           if (summary.featuredMenus.isEmpty)
             const EmptyStateView(
               title: 'Belum Ada Cuplikan Menu',
@@ -152,13 +122,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           _SectionHeader(
-            title: 'Artikel Edukasi Terbaru',
-            actionLabel: 'Buka Artikel',
+            title: 'Artikel Edukasi',
+            actionLabel: 'Semua Artikel',
             onAction: () => widget.onNavigateTab(4),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           if (summary.latestArticles.isEmpty)
             const EmptyStateView(
               title: 'Belum Ada Artikel Terbit',
@@ -179,51 +149,59 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHeroCard(HomeStats stats) {
+  Widget _buildHeroCard() {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             const StatusBadge(
-              label: 'Hemat & Sehat Anak Kos',
-              tone: BadgeTone.amber,
+              label: 'Proporsi Ideal • Gula Terkontrol',
+              tone: BadgeTone.primary,
               showDot: true,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             const Text(
-              'Masak dari Stok & Alat Dulu, Baru Beli Sesuai Sisa Budget',
+              'Makan Bergizi & Rendah Gula Sesuai Alat dan Budget',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 18.5,
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
                 height: 1.25,
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Tersedia ${stats.totalMenuAktif} menu terkurasi dan ${stats.totalArtikelTerbit} artikel edukasi bersumber resmi untuk menjaga pola makan hemat dan teratur.',
-              style: const TextStyle(
-                fontSize: 13.5,
+            const SizedBox(height: 6),
+            const Text(
+              'Pilih bahan & alat yang ada di rumah dulu, atau cari opsi beli sehat yang pas di kantong.',
+              style: TextStyle(
+                fontSize: 13,
                 color: AppColors.textSecondary,
-                height: 1.5,
+                height: 1.45,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Row(
               children: <Widget>[
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () => widget.onNavigateTab(1),
-                    child: const Text('Cek Stok & Alat'),
+                    child: const Text(
+                      'Cek Stok & Alat',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => widget.onNavigateTab(3),
-                    child: const Text('Masak vs Beli'),
+                    child: const Text(
+                      'Masak vs Beli',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],
@@ -239,22 +217,117 @@ class _HomeScreenState extends State<HomeScreen> {
       children: <Widget>[
         Expanded(
           child: _StatPill(
-            label: 'Menu Masak',
+            label: 'Masak Sendiri',
             value: '${stats.totalMenuMasak}',
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Expanded(
           child: _StatPill(
-            label: 'Opsi Warteg',
+            label: 'Beli Sehat',
             value: '${stats.totalMenuWarteg}',
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Expanded(
           child: _StatPill(
             label: 'Artikel',
             value: '${stats.totalArtikelTerbit}',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompactBudgetGuideCard(int threshold) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Text(
+              'Panduan Status Anggaran',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _BudgetGuideRow(
+              label: 'Aman',
+              range: '≥ ${formatRupiah(threshold)}',
+              note: 'Semua opsi masak & beli tampil lengkap',
+              tone: BadgeTone.emerald,
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Divider(height: 1),
+            ),
+            _BudgetGuideRow(
+              label: 'Mode Tanggal Tua',
+              range: 'Rp0 – ${formatRupiah(threshold - 1)}',
+              note: 'Prioritas olahan stok Rp0 & menu hemat',
+              tone: BadgeTone.amber,
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Divider(height: 1),
+            ),
+            const _BudgetGuideRow(
+              label: 'Melewati Anggaran',
+              range: '< Rp0',
+              note: 'Selisih tampil jujur, utamakan stok Rp0',
+              tone: BadgeTone.rose,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BudgetGuideRow extends StatelessWidget {
+  const _BudgetGuideRow({
+    required this.label,
+    required this.range,
+    required this.note,
+    required this.tone,
+  });
+
+  final String label;
+  final String range;
+  final String note;
+  final BadgeTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            StatusBadge(label: label, tone: tone),
+            Text(
+              range,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          note,
+          style: const TextStyle(
+            fontSize: 12.5,
+            color: AppColors.textSecondary,
           ),
         ),
       ],
@@ -274,7 +347,7 @@ class _StatPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -285,8 +358,10 @@ class _StatPill extends StatelessWidget {
         children: <Widget>[
           Text(
             value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: 17,
               fontWeight: FontWeight.w800,
               color: AppColors.primary,
             ),
@@ -294,8 +369,10 @@ class _StatPill extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
             ),
@@ -324,8 +401,10 @@ class _SectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 15.5,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
@@ -351,6 +430,14 @@ class _FeaturedMenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String? sugarLevel = menu.resolvedSugarLevel;
+    final BadgeTone sugarTone = switch (sugarLevel) {
+      'rendah' => BadgeTone.emerald,
+      'sedang' => BadgeTone.amber,
+      'tinggi' => BadgeTone.rose,
+      _ => BadgeTone.neutral,
+    };
+
     return Card(
       child: InkWell(
         onTap: onTap,
@@ -362,11 +449,18 @@ class _FeaturedMenuCard extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  StatusBadge(
-                    label: menu.isWarteg ? 'Warteg / Beli' : 'Masak Kos',
-                    tone: menu.isWarteg ? BadgeTone.amber : BadgeTone.primary,
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: StatusBadge(
+                        label: menu.isWarteg ? 'Beli Sehat' : 'Masak Sendiri',
+                        tone: menu.isWarteg
+                            ? BadgeTone.amber
+                            : BadgeTone.primary,
+                      ),
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   Text(
                     menu.estimasiHarga == 0
                         ? 'Rp0 (Stok)'
@@ -381,7 +475,7 @@ class _FeaturedMenuCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 menu.namaMenu,
                 style: const TextStyle(
@@ -396,27 +490,37 @@ class _FeaturedMenuCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 12.5,
                   color: AppColors.textSecondary,
                   height: 1.4,
                 ),
               ),
-              if (menu.alatMasak.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: menu.alatMasak
-                      .take(3)
-                      .map(
-                        (String slug) => StatusBadge(
-                          label: MasterSlugs.labelFor(slug),
-                          tone: BadgeTone.neutral,
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: <Widget>[
+                  if (menu.kaloriKkal != null)
+                    StatusBadge(
+                      label: '${menu.kaloriKkal} kkal',
+                      tone: BadgeTone.neutral,
+                    ),
+                  if (menu.gulaGram != null)
+                    StatusBadge(
+                      label:
+                          'Gula ${NutritionCalculator.formatSugarWithTeaspoons(menu.gulaGram!)}',
+                      tone: sugarTone,
+                      showDot: true,
+                    ),
+                  if (!menu.hasNutritionData)
+                    ...menu.alatMasak.take(2).map(
+                          (String slug) => StatusBadge(
+                            label: MasterSlugs.labelFor(slug),
+                            tone: BadgeTone.neutral,
+                          ),
                         ),
-                      )
-                      .toList(growable: false),
-                ),
-              ],
+                ],
+              ),
             ],
           ),
         ),
@@ -464,7 +568,7 @@ class _LatestArticleCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 12.5,
                   color: AppColors.textSecondary,
                   height: 1.4,
                 ),
@@ -472,6 +576,8 @@ class _LatestArticleCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'Sumber: ${article.sumber}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -481,79 +587,6 @@ class _LatestArticleCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _BudgetStatusTile extends StatelessWidget {
-  const _BudgetStatusTile({
-    required this.label,
-    required this.range,
-    required this.description,
-    required this.tone,
-  });
-
-  final String label;
-  final String range;
-  final String description;
-  final BadgeTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final (Color bg, Color border, Color titleColor) = switch (tone) {
-      BadgeTone.emerald => (
-          AppColors.emeraldBg,
-          AppColors.emeraldBorder,
-          AppColors.emeraldText,
-        ),
-      BadgeTone.amber => (
-          AppColors.amberBg,
-          AppColors.amberBorder,
-          AppColors.amberText,
-        ),
-      BadgeTone.rose => (
-          AppColors.roseBg,
-          AppColors.roseBorder,
-          AppColors.roseText,
-        ),
-      _ => (AppColors.surface, AppColors.border, AppColors.textPrimary),
-    };
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              StatusBadge(label: label, tone: tone),
-              const Spacer(),
-              Text(
-                range,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: titleColor,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            description,
-            style: TextStyle(
-              fontSize: 13,
-              color: titleColor,
-              height: 1.45,
-            ),
-          ),
-        ],
       ),
     );
   }

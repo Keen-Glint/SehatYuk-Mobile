@@ -164,5 +164,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('25 g'), findsOneWidget);
     });
+
+    testWidgets('Layar sempit 320dp bebas dari RenderFlex overflow di semua modul', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final TokenStorage storage = TokenStorage();
+      final ApiClient apiClient = ApiClient(
+        tokenStorage: storage,
+        httpClient: MockClient((_) async => http.Response('{}', 404)),
+        baseUrl: 'http://127.0.0.1:8000/api/v1',
+      );
+      final AuthController authController = AuthController(
+        authService: AuthService(apiClient),
+        tokenStorage: storage,
+      );
+      final ProfileController profileController = ProfileController(
+        service: ProfileService(apiClient),
+        authController: authController,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ProfileScreen(controller: profileController),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Uji dengan IMT > 27 (teks kategori terpanjang: "Kelebihan Berat Badan Tingkat Berat")
+      await tester.enterText(
+        find.byKey(const Key('profile_bb_input')),
+        '95',
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
   });
 }

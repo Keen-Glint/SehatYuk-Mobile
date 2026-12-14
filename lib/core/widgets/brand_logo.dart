@@ -5,7 +5,7 @@ import '../theme/app_theme.dart';
 class BrandLogo extends StatelessWidget {
   const BrandLogo({
     super.key,
-    this.subtitle = 'Stok & Alat Dulu • Baru Beli',
+    this.subtitle = 'Diet & Kontrol Gula',
     this.showSubtitle = true,
   });
 
@@ -18,11 +18,11 @@ class BrandLogo extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Container(
-          width: 40,
-          height: 40,
+          width: 36,
+          height: 36,
           decoration: BoxDecoration(
             color: AppColors.primary,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
           alignment: Alignment.center,
           child: const Text(
@@ -30,7 +30,7 @@ class BrandLogo extends StatelessWidget {
             style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w800,
-              fontSize: 14,
+              fontSize: 13,
               letterSpacing: -0.3,
             ),
           ),
@@ -43,9 +43,11 @@ class BrandLogo extends StatelessWidget {
             children: <Widget>[
               const Text(
                 'SehatYuk',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                   height: 1.15,
                 ),
@@ -59,7 +61,7 @@ class BrandLogo extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: AppColors.textMuted,
-                    height: 1.25,
+                    height: 1.2,
                   ),
                 ),
             ],

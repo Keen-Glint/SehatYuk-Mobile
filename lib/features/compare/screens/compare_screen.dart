@@ -4,6 +4,7 @@ import '../../../core/constants/master_slugs.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/nutrition_utils.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../models/menu_item.dart';
@@ -86,7 +87,7 @@ class _CompareScreenState extends State<CompareScreen> {
       children: <Widget>[
         Container(
           color: AppColors.surface,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -96,7 +97,7 @@ class _CompareScreenState extends State<CompareScreen> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _loadMenus(),
                 decoration: InputDecoration(
-                  hintText: 'Cari menu masak atau warteg...',
+                  hintText: 'Cari menu sehat atau minuman...',
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(
                     constraints: const BoxConstraints(
@@ -124,7 +125,7 @@ class _CompareScreenState extends State<CompareScreen> {
                     ),
                     const SizedBox(width: 8),
                     _FilterChipButton(
-                      label: 'Masak Kos',
+                      label: 'Masak Sendiri',
                       selected: _selectedCategory == 'masak',
                       onTap: () {
                         setState(() => _selectedCategory = 'masak');
@@ -133,7 +134,7 @@ class _CompareScreenState extends State<CompareScreen> {
                     ),
                     const SizedBox(width: 8),
                     _FilterChipButton(
-                      label: 'Warteg / Beli',
+                      label: 'Beli Sehat',
                       selected: _selectedCategory == 'warteg',
                       onTap: () {
                         setState(() => _selectedCategory = 'warteg');
@@ -151,10 +152,9 @@ class _CompareScreenState extends State<CompareScreen> {
                               selected: _selectedTool == item.slug,
                               onTap: () {
                                 setState(() {
-                                  _selectedTool =
-                                      _selectedTool == item.slug
-                                          ? null
-                                          : item.slug;
+                                  _selectedTool = _selectedTool == item.slug
+                                      ? null
+                                      : item.slug;
                                 });
                                 _loadMenus();
                               },
@@ -175,7 +175,7 @@ class _CompareScreenState extends State<CompareScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const LoadingStateView(message: 'Memuat katalog Masak vs Beli...');
+      return const LoadingStateView(message: 'Memuat katalog menu...');
     }
 
     if (_errorMessage != null) {
@@ -190,7 +190,7 @@ class _CompareScreenState extends State<CompareScreen> {
         icon: Icons.restaurant_menu_outlined,
         title: 'Menu Tidak Ditemukan',
         description:
-            'Tidak ada menu yang sesuai dengan kata kunci atau filter alat saat ini.',
+            'Tidak ada menu yang sesuai dengan pencarian atau filter saat ini.',
         actionLabel: 'Reset Filter',
         onAction: _resetFilters,
       );
@@ -204,6 +204,14 @@ class _CompareScreenState extends State<CompareScreen> {
         separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (BuildContext context, int index) {
           final MenuItem menu = _menus[index];
+          final String? sugarLevel = menu.resolvedSugarLevel;
+          final BadgeTone sugarTone = switch (sugarLevel) {
+            'rendah' => BadgeTone.emerald,
+            'sedang' => BadgeTone.amber,
+            'tinggi' => BadgeTone.rose,
+            _ => BadgeTone.neutral,
+          };
+
           return Card(
             child: InkWell(
               onTap: () => showMenuDetailSheet(
@@ -218,21 +226,33 @@ class _CompareScreenState extends State<CompareScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        StatusBadge(
-                          label: menu.isWarteg ? 'Warteg / Beli' : 'Masak Kos',
-                          tone: menu.isWarteg
-                              ? BadgeTone.amber
-                              : BadgeTone.primary,
-                        ),
-                        if (menu.tag != null && menu.tag!.isNotEmpty) ...<Widget>[
-                          const SizedBox(width: 6),
-                          StatusBadge(
-                            label: menu.tag!,
-                            tone: BadgeTone.neutral,
+                        Expanded(
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: <Widget>[
+                              StatusBadge(
+                                label: menu.isWarteg
+                                    ? 'Beli Sehat'
+                                    : 'Masak Sendiri',
+                                tone: menu.isWarteg
+                                    ? BadgeTone.amber
+                                    : BadgeTone.primary,
+                              ),
+                              if (sugarLevel != null)
+                                StatusBadge(
+                                  label: NutritionCalculator.sugarLevelLabel(
+                                    sugarLevel,
+                                  ),
+                                  tone: sugarTone,
+                                  showDot: true,
+                                ),
+                            ],
                           ),
-                        ],
-                        const Spacer(),
+                        ),
+                        const SizedBox(width: 8),
                         Text(
                           menu.estimasiHarga == 0
                               ? 'Rp0'
@@ -247,11 +267,11 @@ class _CompareScreenState extends State<CompareScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Text(
                       menu.namaMenu,
                       style: const TextStyle(
-                        fontSize: 15.5,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
@@ -262,7 +282,7 @@ class _CompareScreenState extends State<CompareScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 12.5,
                         color: AppColors.textSecondary,
                         height: 1.4,
                       ),
@@ -272,16 +292,30 @@ class _CompareScreenState extends State<CompareScreen> {
                       spacing: 6,
                       runSpacing: 6,
                       children: <Widget>[
-                        ...menu.alatMasak.map(
-                          (String slug) => StatusBadge(
-                            label: MasterSlugs.labelFor(slug),
-                            tone: BadgeTone.primary,
+                        if (menu.kaloriKkal != null)
+                          StatusBadge(
+                            label: '${menu.kaloriKkal} kkal',
+                            tone: BadgeTone.neutral,
                           ),
-                        ),
-                        ...menu.bahanUtama.take(3).map(
+                        if (menu.gulaGram != null)
+                          StatusBadge(
+                            label:
+                                'Gula ${NutritionCalculator.formatSugarWithTeaspoons(menu.gulaGram!)}',
+                            tone: sugarTone,
+                          ),
+                        if (menu.proteinGram != null)
+                          StatusBadge(
+                            label:
+                                'Protein ${menu.proteinGram!.toStringAsFixed(0)} g',
+                            tone: BadgeTone.neutral,
+                          ),
+                        ...menu.alatMasak
+                            .where((String s) => s != 'tanpa_alat')
+                            .take(2)
+                            .map(
                               (String slug) => StatusBadge(
                                 label: MasterSlugs.labelFor(slug),
-                                tone: BadgeTone.neutral,
+                                tone: BadgeTone.primary,
                               ),
                             ),
                       ],

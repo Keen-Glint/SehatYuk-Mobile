@@ -30,7 +30,7 @@ class _PantryScreenState extends State<PantryScreen> {
       TextEditingController(text: '25000');
 
   Set<String> _selectedTools = <String>{'rice_cooker'};
-  Set<String> _selectedIngredients = <String>{'beras', 'telur'};
+  Set<String> _selectedIngredients = <String>{'beras_putih', 'telur'};
   int _sisaAnggaran = 25000;
   String? _budgetError;
 
@@ -68,11 +68,9 @@ class _PantryScreenState extends State<PantryScreen> {
   void _toggleTool(String slug) {
     setState(() {
       if (slug == 'tanpa_alat') {
-        if (_selectedTools.contains('tanpa_alat')) {
-          _selectedTools = <String>{};
-        } else {
-          _selectedTools = <String>{'tanpa_alat'};
-        }
+        _selectedTools = _selectedTools.contains('tanpa_alat')
+            ? <String>{}
+            : <String>{'tanpa_alat'};
       } else {
         final Set<String> next = Set<String>.from(_selectedTools)
           ..remove('tanpa_alat');
@@ -111,7 +109,8 @@ class _PantryScreenState extends State<PantryScreen> {
     final int? parsedBudget = int.tryParse(_budgetController.text.trim());
     if (parsedBudget == null) {
       setState(() {
-        _budgetError = 'Masukkan nominal angka yang valid (boleh negatif jika over budget).';
+        _budgetError =
+            'Masukkan nominal angka yang valid (boleh negatif jika over budget).';
       });
       return;
     }
@@ -176,22 +175,25 @@ class _PantryScreenState extends State<PantryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const StatusBadge(
-              label: 'Master Slug Baku • Anti Free-Text',
-              tone: BadgeTone.primary,
-            ),
-            const SizedBox(height: 10),
             const Text(
-              'Stok Bahan, Alat & Sisa Anggaran',
+              'Cari Menu Sesuai Stok & Budget',
               style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
+                fontSize: 16.5,
+                fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Pilih alat dan bahan yang tersedia untuk melihat menu 3-Tier.',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 14),
             const Text(
-              'Alat Masak Dimiliki',
+              '1. Alat Masak',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -215,15 +217,32 @@ class _PantryScreenState extends State<PantryScreen> {
                   .toList(growable: false),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Bahan yang Ada di Kamar',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    '2. Bahan di Rumah (${_selectedIngredients.length} dipilih)',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                if (_selectedIngredients.isNotEmpty)
+                  TextButton(
+                    onPressed: () {
+                      setState(() => _selectedIngredients = <String>{});
+                    },
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(44, 36),
+                    ),
+                    child: const Text('Reset'),
+                  ),
+              ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -239,13 +258,22 @@ class _PantryScreenState extends State<PantryScreen> {
                   .toList(growable: false),
             ),
             const SizedBox(height: 16),
+            const Text(
+              '3. Sisa Anggaran Hari Ini',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
             TextField(
               key: const Key('pantry_budget_input'),
               controller: _budgetController,
               keyboardType: const TextInputType.numberWithOptions(signed: true),
               decoration: InputDecoration(
-                labelText: 'Sisa Anggaran Hari Ini (Rp)',
-                hintText: 'Contoh: 25000 atau -5000',
+                labelText: 'Nominal Rupiah',
+                hintText: 'Contoh: 25000',
                 errorText: _budgetError,
               ),
             ),
@@ -277,11 +305,11 @@ class _PantryScreenState extends State<PantryScreen> {
               child: ElevatedButton.icon(
                 key: const Key('evaluate_3tier_button'),
                 onPressed: _isLoading ? null : _evaluateRecommendations,
-                icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                icon: const Icon(Icons.search_rounded, size: 18),
                 label: Text(
                   _isLoading
-                      ? 'Menghitung Rekomendasi...'
-                      : 'Cek Rekomendasi 3-Tier',
+                      ? 'Menyusun Menu...'
+                      : 'Lihat Rekomendasi Menu',
                 ),
               ),
             ),
@@ -310,7 +338,7 @@ class _PantryScreenState extends State<PantryScreen> {
       return EmptyStateView(
         title: 'Belum Ada Hasil Rekomendasi',
         description:
-            'Pilih alat masak dan bahan tersedia lalu tekan Cek Rekomendasi 3-Tier.',
+            'Pilih alat masak dan bahan tersedia lalu tekan Lihat Rekomendasi Menu.',
         actionLabel: 'Cek Sekarang',
         onAction: _evaluateRecommendations,
       );
@@ -338,7 +366,7 @@ class _PantryScreenState extends State<PantryScreen> {
           const EmptyStateView(
             title: 'Belum Ada Menu yang Cocok',
             description:
-                'Belum ditemukan menu dalam batas anggaran dan kombinasi alat/bahan saat ini.',
+                'Coba tambah pilihan bahan/alat atau sesuaikan anggaran.',
           )
         else
           ...tierSections,
@@ -347,8 +375,14 @@ class _PantryScreenState extends State<PantryScreen> {
   }
 
   List<Widget> _buildOrderedTierSections(RecommendationResult result) {
-    final List<({String id, String title, String subtitle, BadgeTone tone, List<MenuItem> items})>
-        allTiers = <({
+    final List<
+        ({
+          String id,
+          String title,
+          String subtitle,
+          BadgeTone tone,
+          List<MenuItem> items,
+        })> allTiers = <({
       String id,
       String title,
       String subtitle,
@@ -357,22 +391,22 @@ class _PantryScreenState extends State<PantryScreen> {
     })>[
       (
         id: 'tier_1',
-        title: 'Tier 1 • Siap Masak dari Stok',
-        subtitle: '100% bahan & alat cocok dengan kondisimu saat ini.',
+        title: 'Tier 1 • Siap Masak',
+        subtitle: 'Bahan & alat sudah lengkap di rumah.',
         tone: BadgeTone.emerald,
         items: result.tier1SiapMasak,
       ),
       (
         id: 'tier_2',
-        title: 'Tier 2 • Masak + Beli Tambahan Ringan',
-        subtitle: 'Minimal 50% bahan tersedia, cukup lengkapi bahan yang kurang.',
+        title: 'Tier 2 • Tambah Bahan Sedikit',
+        subtitle: 'Sebagian bahan sudah ada, cukup beli sisanya.',
         tone: BadgeTone.primary,
         items: result.tier2BeliTambahan,
       ),
       (
         id: 'tier_3',
-        title: 'Tier 3 • Terpaksa Beli / Warteg Terukur',
-        subtitle: 'Opsi beli hemat sesuai sisa anggaran saat belum sempat masak.',
+        title: 'Tier 3 • Beli Makanan Sehat',
+        subtitle: 'Pilihan praktis siap santap sesuai sisa anggaran.',
         tone: BadgeTone.amber,
         items: result.tier3TerpaksaBeli,
       ),
@@ -434,7 +468,7 @@ class _SlugChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: Container(
         constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: selected ? activeBg : AppColors.surface,
           borderRadius: BorderRadius.circular(12),
@@ -447,15 +481,19 @@ class _SlugChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (selected) ...<Widget>[
-              Icon(Icons.check_rounded, size: 16, color: activeText),
-              const SizedBox(width: 6),
+              Icon(Icons.check_rounded, size: 15, color: activeText),
+              const SizedBox(width: 5),
             ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? activeText : AppColors.textPrimary,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? activeText : AppColors.textPrimary,
+                ),
               ),
             ),
           ],
@@ -484,10 +522,13 @@ class _ReadinessCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 StatusBadge(label: statusLabel, tone: statusTone),
-                const Spacer(),
                 Text(
                   'Sisa: ${formatRupiah(result.sisaAnggaran)}',
                   key: const Key('pantry_remaining_budget'),
@@ -505,16 +546,16 @@ class _ReadinessCard extends StatelessWidget {
             Text(
               result.readiness.headline,
               style: const TextStyle(
-                fontSize: 15,
+                fontSize: 14.5,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               result.readiness.description,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 12.5,
                 color: AppColors.textSecondary,
                 height: 1.45,
               ),
@@ -564,15 +605,16 @@ class _TierGroupCard extends StatelessWidget {
                   child: Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 if (isPrimary)
                   const StatusBadge(
-                    label: 'Sorotan Utama',
+                    label: 'Utama',
                     tone: BadgeTone.primary,
                   )
                 else
@@ -582,11 +624,11 @@ class _TierGroupCard extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               subtitle,
               style: const TextStyle(
-                fontSize: 12.5,
+                fontSize: 12,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -601,7 +643,7 @@ class _TierGroupCard extends StatelessWidget {
                   border: Border.all(color: AppColors.border),
                 ),
                 child: const Text(
-                  'Belum ada menu pada tier ini untuk kombinasi alat, bahan, dan anggaran saat ini.',
+                  'Belum ada menu pada tier ini untuk pilihan saat ini.',
                   style: TextStyle(
                     fontSize: 12.5,
                     color: AppColors.textMuted,
@@ -609,79 +651,103 @@ class _TierGroupCard extends StatelessWidget {
                 ),
               )
             else
-              ...menus.map(
-                (MenuItem menu) => Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: InkWell(
-                    onTap: () => onMenuTap(menu),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Text(
-                                  menu.namaMenu,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+              ...menus.take(10).map(
+                (MenuItem menu) {
+                  final String? sugarLevel = menu.resolvedSugarLevel;
+                  final BadgeTone sugarTone = switch (sugarLevel) {
+                    'rendah' => BadgeTone.emerald,
+                    'sedang' => BadgeTone.amber,
+                    'tinggi' => BadgeTone.rose,
+                    _ => BadgeTone.neutral,
+                  };
+
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: InkWell(
+                      onTap: () => onMenuTap(menu),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    menu.namaMenu,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textPrimary,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Text(
-                                menu.estimasiHarga == 0
-                                    ? 'Rp0'
-                                    : formatRupiah(menu.estimasiHarga),
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: menu.estimasiHarga == 0
-                                      ? AppColors.emeraldText
-                                      : AppColors.primary,
+                                const SizedBox(width: 8),
+                                Text(
+                                  menu.estimasiHarga == 0
+                                      ? 'Rp0'
+                                      : formatRupiah(menu.estimasiHarga),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: menu.estimasiHarga == 0
+                                        ? AppColors.emeraldText
+                                        : AppColors.primary,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            menu.deskripsi,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.textSecondary,
+                              ],
                             ),
-                          ),
-                          if (menu.bahanKurang.isNotEmpty) ...<Widget>[
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: menu.bahanKurang
-                                  .map(
+                            const SizedBox(height: 4),
+                            Text(
+                              menu.deskripsi,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            if (menu.hasNutritionData ||
+                                menu.bahanKurang.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: <Widget>[
+                                  if (menu.kaloriKkal != null)
+                                    StatusBadge(
+                                      label: '${menu.kaloriKkal} kkal',
+                                      tone: BadgeTone.neutral,
+                                    ),
+                                  if (menu.gulaGram != null)
+                                    StatusBadge(
+                                      label: 'Gula ${menu.gulaGram} g',
+                                      tone: sugarTone,
+                                      showDot: true,
+                                    ),
+                                  ...menu.bahanKurang.map(
                                     (String slug) => StatusBadge(
                                       label:
                                           'Kurang: ${MasterSlugs.labelFor(slug)}',
                                       tone: BadgeTone.amber,
                                     ),
-                                  )
-                                  .toList(growable: false),
-                            ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
           ],
         ),

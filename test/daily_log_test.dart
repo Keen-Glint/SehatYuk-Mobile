@@ -177,6 +177,7 @@ void main() {
         '-5000',
       );
       await tester.ensureVisible(find.byKey(const Key('submit_food_log_button')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('submit_food_log_button')));
       await tester.pumpAndSettle();
 
@@ -187,6 +188,8 @@ void main() {
         find.byKey(const Key('food_price_input')),
         '30000',
       );
+      await tester.ensureVisible(find.byKey(const Key('submit_food_log_button')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('submit_food_log_button')));
       await tester.pumpAndSettle();
 

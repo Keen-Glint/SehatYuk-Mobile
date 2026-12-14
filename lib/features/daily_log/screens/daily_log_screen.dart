@@ -43,6 +43,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
 
   Set<String> _selectedIngredients = <String>{};
   String _selectedWaktuMakan = 'siang';
+  bool _showIngredientsPicker = false;
   String? _checkInFeedback;
   String? _foodFormError;
   bool _syncedFromRecord = false;
@@ -116,7 +117,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
         budgetAwal == null) {
       setState(() {
         _checkInFeedback =
-            'Pastikan BB, air, durasi tidur, aktivitas, dan anggaran diisi dengan angka yang valid.';
+            'Pastikan BB, air, tidur, aktivitas, dan anggaran diisi angka yang valid.';
       });
       return;
     }
@@ -135,7 +136,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Daily Check-In hari ini berhasil disimpan.'),
+          content: Text('Check-In harian berhasil disimpan.'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -159,7 +160,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
     if (porsi == null || kalori == null || gula == null || harga == null) {
       setState(() {
         _foodFormError =
-            'Masukkan angka yang valid untuk porsi, kalori, gula, dan harga aktual.';
+            'Masukkan angka yang valid untuk porsi, kalori, gula, dan harga.';
       });
       return;
     }
@@ -184,7 +185,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
       _foodPriceController.text = '0';
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Catatan makan & gula berhasil ditambahkan.'),
+          content: Text('Catatan makan berhasil ditambahkan.'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -241,14 +242,14 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
             padding: const EdgeInsets.all(16),
             children: <Widget>[
               _buildQuotaSummaryCard(record),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               _buildRadarSection(radarCards),
-              const SizedBox(height: 16),
-              _buildCheckInCard(record),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               _buildFoodLogFormCard(),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               _buildFoodLogListCard(record),
+              const SizedBox(height: 14),
+              _buildCheckInCard(record),
             ],
           ),
         );
@@ -279,24 +280,24 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
               children: <Widget>[
                 StatusBadge(label: budgetLabel, tone: budgetTone),
-                const Spacer(),
                 StatusBadge(
-                  label: record.isLocalOnly
-                      ? 'Tersimpan di Perangkat'
-                      : 'Tersinkron API',
-                  tone:
-                      record.isLocalOnly ? BadgeTone.neutral : BadgeTone.primary,
+                  label: record.isLocalOnly ? 'Data Perangkat' : 'Sinkron API',
+                  tone: record.isLocalOnly
+                      ? BadgeTone.neutral
+                      : BadgeTone.primary,
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             const Text(
               'Sisa Anggaran Hari Ini',
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textMuted,
               ),
@@ -313,9 +314,9 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                     : AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
-              'Budget awal ${formatRupiah(record.budgetAwal)} • Terpakai ${formatRupiah(record.totalPengeluaran)}',
+              'Awal ${formatRupiah(record.budgetAwal)} • Terpakai ${formatRupiah(record.totalPengeluaran)}',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
@@ -325,7 +326,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
             const Divider(),
             const SizedBox(height: 12),
             _QuotaProgressRow(
-              label: 'Kuota Gula Harian',
+              label: 'Gula Harian',
               valueText:
                   '${NutritionCalculator.formatSugarWithTeaspoons(record.totalGulaGram)} / ${widget.controller.batasGulaGram} g',
               ratio: widget.controller.batasGulaGram > 0
@@ -335,7 +336,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
             ),
             const SizedBox(height: 12),
             _QuotaProgressRow(
-              label: 'Kuota Kalori Harian',
+              label: 'Kalori Harian',
               valueText:
                   '${record.totalKalori} / ${widget.controller.targetKaloriKkal} kkal',
               ratio: widget.controller.targetKaloriKkal > 0
@@ -353,15 +354,6 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Text(
-          'Radar Diet & Kebiasaan (Non-Diagnostik)',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
         ...cards.map((RadarCard card) {
           final (Color bg, Color border, Color text) = switch (card.tone) {
             'success' => (
@@ -397,15 +389,15 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                   Text(
                     card.title,
                     style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: text,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
                     card.message,
-                    style: TextStyle(fontSize: 12.5, color: text, height: 1.4),
+                    style: TextStyle(fontSize: 12, color: text, height: 1.4),
                   ),
                 ],
               ),
@@ -416,182 +408,6 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
     );
   }
 
-  Widget _buildCheckInCard(DailyLogRecord record) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            const StatusBadge(
-              label: 'Langkah 1 • Daily Check-In',
-              tone: BadgeTone.primary,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Check-In Kebiasaan (${record.tanggal})',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              key: const Key('checkin_bb_input'),
-              controller: _bbController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Berat Badan Hari Ini (kg, opsional)',
-                hintText: 'Contoh: 64.5',
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: TextField(
-                    key: const Key('checkin_air_input'),
-                    controller: _airController,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: 'Air Minum (ml)',
-                      helperText: 'Target ${widget.controller.targetAirMl} ml',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                OutlinedButton(
-                  key: const Key('add_water_250_button'),
-                  onPressed: () => _addWater(250),
-                  child: const Text('+250ml'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: TextField(
-                    key: const Key('checkin_tidur_input'),
-                    controller: _tidurController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'Durasi Tidur (jam)',
-                      hintText: '7.5',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    key: const Key('checkin_aktivitas_input'),
-                    controller: _aktivitasController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Olahraga (menit)',
-                      hintText: '30',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('checkin_budget_input'),
-              controller: _budgetController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Anggaran Hari Ini (Rp)',
-                hintText: '25000',
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Bahan Sehat Tersedia Hari Ini (Master Slug)',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: MasterSlugs.bahanUtama.map((SlugOption item) {
-                final bool selected = _selectedIngredients.contains(item.slug);
-                return InkWell(
-                  onTap: () {
-                    setState(() {
-                      if (selected) {
-                        _selectedIngredients.remove(item.slug);
-                      } else {
-                        _selectedIngredients.add(item.slug);
-                      }
-                    });
-                  },
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color:
-                          selected ? AppColors.primarySoft : AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: selected
-                            ? AppColors.primary
-                            : AppColors.inputBorder,
-                      ),
-                    ),
-                    child: Text(
-                      item.label,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500,
-                        color: selected
-                            ? AppColors.primary
-                            : AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(growable: false),
-            ),
-            if (_checkInFeedback != null) ...<Widget>[
-              const SizedBox(height: 12),
-              Text(
-                _checkInFeedback!,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  color: AppColors.roseText,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                key: const Key('save_checkin_button'),
-                onPressed: widget.controller.isSaving ? null : _saveCheckIn,
-                icon: const Icon(Icons.check_rounded, size: 18),
-                label: const Text('Simpan Daily Check-In'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildFoodLogFormCard() {
     return Card(
       child: Padding(
@@ -599,20 +415,15 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const StatusBadge(
-              label: 'Langkah 2 • Catat Makan & Gula (Diet Log)',
-              tone: BadgeTone.emerald,
-            ),
-            const SizedBox(height: 10),
             const Text(
-              'Tambah Catatan Makan / Minuman',
+              'Catat Makan & Minuman',
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -620,7 +431,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                 ('pagi', 'Pagi'),
                 ('siang', 'Siang'),
                 ('malam', 'Malam'),
-                ('minuman_camilan', 'Minuman / Camilan'),
+                ('minuman_camilan', 'Camilan'),
               ].map(((String, String) item) {
                 final bool selected = _selectedWaktuMakan == item.$1;
                 return InkWell(
@@ -646,7 +457,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                     child: Text(
                       item.$2,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12.5,
                         fontWeight:
                             selected ? FontWeight.w700 : FontWeight.w500,
                         color: selected
@@ -664,8 +475,36 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
               controller: _foodNameController,
               decoration: const InputDecoration(
                 labelText: 'Nama Makanan / Minuman',
-                hintText: 'Contoh: Es Kopi Susu Gula Aren / Nasi Dada Ayam',
+                hintText: 'Contoh: Nasi Dada Ayam / Kopi Susu',
               ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    key: const Key('food_price_input'),
+                    controller: _foodPriceController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(signed: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Harga (Rp)',
+                      hintText: '0',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  key: const Key('food_price_zero_button'),
+                  onPressed: () {
+                    setState(() => _foodPriceController.text = '0');
+                  },
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  child: const Text('Rp0 Stok'),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             Row(
@@ -689,50 +528,23 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                     controller: _foodKaloriController,
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
-                      labelText: 'Kalori/porsi',
+                      labelText: 'Kalori (kkal)',
                       hintText: '350',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    key: const Key('food_gula_input'),
-                    controller: _foodGulaController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'Gula/porsi (g)',
-                      hintText: '12',
                     ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: TextField(
-                    key: const Key('food_price_input'),
-                    controller: _foodPriceController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(signed: true),
-                    decoration: const InputDecoration(
-                      labelText: 'Harga Aktual (Rp)',
-                      hintText: '0 untuk masak dari stok',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                OutlinedButton(
-                  key: const Key('food_price_zero_button'),
-                  onPressed: () {
-                    setState(() => _foodPriceController.text = '0');
-                  },
-                  child: const Text('Rp0 (Stok)'),
-                ),
-              ],
+            TextField(
+              key: const Key('food_gula_input'),
+              controller: _foodGulaController,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                labelText: 'Gula per Porsi (gram, opsional)',
+                hintText: 'Contoh: 12 (1 sdt ≈ 4 gram)',
+              ),
             ),
             if (_foodFormError != null) ...<Widget>[
               const SizedBox(height: 10),
@@ -773,7 +585,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
               children: <Widget>[
                 const Expanded(
                   child: Text(
-                    'Riwayat Makan & Gula Hari Ini',
+                    'Riwayat Makan Hari Ini',
                     style: TextStyle(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
@@ -781,8 +593,9 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 StatusBadge(
-                  label: '${record.foodLogs.length} catatan',
+                  label: '${record.foodLogs.length} item',
                   tone: BadgeTone.primary,
                 ),
               ],
@@ -790,11 +603,11 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
             const SizedBox(height: 10),
             if (record.foodLogs.isEmpty)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
+                padding: EdgeInsets.symmetric(vertical: 8),
                 child: Text(
-                  'Belum ada catatan makan hari ini. Tambahkan di atas atau langsung dari detail menu.',
+                  'Belum ada catatan makan hari ini. Catat di atas atau langsung dari detail menu katalog.',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 12.5,
                     color: AppColors.textMuted,
                     height: 1.45,
                   ),
@@ -818,7 +631,7 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                '${entry.displayName} (${entry.porsi % 1 == 0 ? entry.porsi.toInt() : entry.porsi} porsi)',
+                                '${entry.displayName} (${entry.porsi % 1 == 0 ? entry.porsi.toInt() : entry.porsi}x)',
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
@@ -871,6 +684,224 @@ class _DailyLogScreenState extends State<DailyLogScreen> {
       ),
     );
   }
+
+  Widget _buildCheckInCard(DailyLogRecord record) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'Check-In Kebiasaan (${record.tanggal})',
+              style: const TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Catat air minum, tidur, olahraga, dan anggaran harianmu.',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    key: const Key('checkin_air_input'),
+                    controller: _airController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Air Minum (ml)',
+                      helperText: 'Target ${widget.controller.targetAirMl} ml',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  key: const Key('add_water_250_button'),
+                  onPressed: () => _addWater(250),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  child: const Text('+250ml'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    key: const Key('checkin_tidur_input'),
+                    controller: _tidurController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Tidur (jam)',
+                      hintText: '7.5',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    key: const Key('checkin_aktivitas_input'),
+                    controller: _aktivitasController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Olahraga (mnt)',
+                      hintText: '30',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    key: const Key('checkin_budget_input'),
+                    controller: _budgetController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Budget (Rp)',
+                      hintText: '25000',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    key: const Key('checkin_bb_input'),
+                    controller: _bbController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'BB (kg, opsional)',
+                      hintText: '64.5',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            InkWell(
+              onTap: () {
+                setState(() {
+                  _showIngredientsPicker = !_showIngredientsPicker;
+                });
+              },
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        'Bahan di Rumah (${_selectedIngredients.length} dipilih)',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      _showIngredientsPicker
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (_showIngredientsPicker) ...<Widget>[
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: MasterSlugs.bahanUtama.map((SlugOption item) {
+                  final bool selected =
+                      _selectedIngredients.contains(item.slug);
+                  return InkWell(
+                    onTap: () {
+                      setState(() {
+                        if (selected) {
+                          _selectedIngredients.remove(item.slug);
+                        } else {
+                          _selectedIngredients.add(item.slug);
+                        }
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? AppColors.primarySoft
+                            : AppColors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.inputBorder,
+                        ),
+                      ),
+                      child: Text(
+                        item.label,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(growable: false),
+              ),
+            ],
+            if (_checkInFeedback != null) ...<Widget>[
+              const SizedBox(height: 10),
+              Text(
+                _checkInFeedback!,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: AppColors.roseText,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                key: const Key('save_checkin_button'),
+                onPressed: widget.controller.isSaving ? null : _saveCheckIn,
+                icon: const Icon(Icons.check_rounded, size: 18),
+                label: const Text('Simpan Check-In'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _QuotaProgressRow extends StatelessWidget {
@@ -915,6 +946,8 @@ class _QuotaProgressRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
@@ -922,6 +955,7 @@ class _QuotaProgressRow extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(width: 8),
             StatusBadge(label: statusLabel, tone: tone),
           ],
         ),

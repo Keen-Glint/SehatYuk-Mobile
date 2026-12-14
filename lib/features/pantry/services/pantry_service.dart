@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/constants/master_slugs.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../models/recommendation_result.dart';
@@ -19,23 +20,36 @@ class SavedPantryState {
 class PantryService {
   const PantryService(this._apiClient);
 
-  static const String _toolsKey = 'sehatyuk_pantry_tools_v1';
-  static const String _ingredientsKey = 'sehatyuk_pantry_ingredients_v1';
-  static const String _budgetKey = 'sehatyuk_pantry_budget_v1';
+  static const String _toolsKey = 'sehatyuk_pantry_tools_v3';
+  static const String _ingredientsKey = 'sehatyuk_pantry_ingredients_v3';
+  static const String _budgetKey = 'sehatyuk_pantry_budget_v3';
 
   final ApiClient _apiClient;
 
   Future<SavedPantryState> loadLocalSelection() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final List<String> tools =
+    final Set<String> allowedTools =
+        MasterSlugs.alatMasak.map((SlugOption item) => item.slug).toSet();
+    final Set<String> allowedIngredients =
+        MasterSlugs.bahanUtama.map((SlugOption item) => item.slug).toSet();
+
+    final List<String> rawTools =
         prefs.getStringList(_toolsKey) ?? <String>['rice_cooker'];
-    final List<String> ingredients =
-        prefs.getStringList(_ingredientsKey) ?? <String>['beras', 'telur'];
+    final List<String> rawIngredients = prefs.getStringList(_ingredientsKey) ??
+        <String>['beras_putih', 'telur'];
+
+    final List<String> validTools = rawTools
+        .where(allowedTools.contains)
+        .toList(growable: false);
+    final List<String> validIngredients = rawIngredients
+        .where(allowedIngredients.contains)
+        .toList(growable: false);
+
     final int budget = prefs.getInt(_budgetKey) ?? 25000;
 
     return SavedPantryState(
-      alatMasak: tools,
-      bahanTersedia: ingredients,
+      alatMasak: validTools.isEmpty ? <String>['rice_cooker'] : validTools,
+      bahanTersedia: validIngredients,
       sisaAnggaran: budget,
     );
   }

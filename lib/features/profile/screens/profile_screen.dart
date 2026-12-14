@@ -71,9 +71,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final double bb =
         double.tryParse(_bbController.text.trim().replaceAll(',', '.')) ??
             widget.controller.profile.beratBadanKg;
-    final int usia =
-        int.tryParse(_usiaController.text.trim()) ??
-            widget.controller.profile.usia;
+    final int usia = int.tryParse(_usiaController.text.trim()) ??
+        widget.controller.profile.usia;
 
     return NutritionCalculator.calculate(
       tinggiBadanCm: tb > 0 ? tb : 168.0,
@@ -167,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const BrandLogo(
-          subtitle: 'Profil Tubuh & Target Gizi',
+          subtitle: 'Profil & Target Gizi',
         ),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
@@ -190,7 +189,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 border: Border.all(color: AppColors.primaryBorder),
               ),
               child: const Text(
-                'Catatan Edukatif: Perhitungan IMT Kemenkes RI, kalori Mifflin-St Jeor, dan batas gula harian bersifat panduan pola makan harian (non-diagnostik), bukan pengganti konsultasi dokter atau ahli gizi klinis.',
+                'Panduan Edukatif: Perhitungan IMT Kemenkes RI, kalori Mifflin-St Jeor, dan batas gula harian bersifat non-diagnostik untuk perencanaan pola makan harian.',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.primary,
@@ -205,11 +204,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildResultSummaryCard(NutritionTargets targets) {
-    final BadgeTone imtTone = switch (targets.saranTujuanDiet) {
-      'jaga_bb' => BadgeTone.emerald,
-      'naik_bb' => BadgeTone.amber,
-      _ => BadgeTone.amber,
-    };
+    final BadgeTone imtTone = targets.saranTujuanDiet == 'jaga_bb'
+        ? BadgeTone.emerald
+        : BadgeTone.amber;
 
     return Card(
       child: Padding(
@@ -217,20 +214,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
               children: <Widget>[
                 const StatusBadge(
-                  label: 'Kalkulator Proporsi Ideal',
+                  label: 'Target Proporsi Tubuh',
                   tone: BadgeTone.primary,
                 ),
-                const Spacer(),
                 StatusBadge(label: targets.kategoriImt, tone: imtTone),
               ],
             ),
             const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+            Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 Text(
                   'IMT ${targets.imt.toStringAsFixed(1)}',
@@ -241,15 +240,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'BB Ideal: ${targets.bbIdealMinKg}–${targets.bbIdealMaxKg} kg',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                    ),
+                Text(
+                  'BB Ideal: ${targets.bbIdealMinKg}–${targets.bbIdealMaxKg} kg',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -277,7 +273,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: <Widget>[
                 Expanded(
                   child: _TargetTile(
-                    label: 'Batas Gula Harian',
+                    label: 'Batas Gula',
                     value: NutritionCalculator.formatSugarWithTeaspoons(
                       targets.batasGulaGram.toDouble(),
                     ),
@@ -286,7 +282,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _TargetTile(
-                    label: 'Target Air Minum',
+                    label: 'Target Air',
                     value: '${targets.targetAirMl} ml/hari',
                   ),
                 ),
@@ -306,10 +302,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             const Text(
-              'Data Tubuh & Preferensi Diet',
+              'Data Tubuh & Preferensi',
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
               ),
             ),
@@ -324,7 +320,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const TextInputType.numberWithOptions(decimal: true),
                     onChanged: (_) => setState(() {}),
                     decoration: const InputDecoration(
-                      labelText: 'Tinggi Badan (cm)',
+                      labelText: 'Tinggi (cm)',
                       hintText: '168',
                     ),
                   ),
@@ -338,7 +334,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const TextInputType.numberWithOptions(decimal: true),
                     onChanged: (_) => setState(() {}),
                     decoration: const InputDecoration(
-                      labelText: 'Berat Badan (kg)',
+                      labelText: 'Berat (kg)',
                       hintText: '65',
                     ),
                   ),
@@ -355,7 +351,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
-                      labelText: 'Target Berat (kg)',
+                      labelText: 'Target BB (kg)',
                       hintText: '60',
                     ),
                   ),
@@ -368,7 +364,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     keyboardType: TextInputType.number,
                     onChanged: (_) => setState(() {}),
                     decoration: const InputDecoration(
-                      labelText: 'Usia (tahun)',
+                      labelText: 'Usia (thn)',
                       hintText: '22',
                     ),
                   ),
@@ -388,6 +384,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     key: const Key('gender_pria'),
                     label: 'Pria',
                     selected: _jenisKelamin == 'pria',
+                    expand: true,
                     onTap: () => setState(() => _jenisKelamin = 'pria'),
                   ),
                 ),
@@ -397,6 +394,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     key: const Key('gender_wanita'),
                     label: 'Wanita',
                     selected: _jenisKelamin == 'wanita',
+                    expand: true,
                     onTap: () => setState(() => _jenisKelamin = 'wanita'),
                   ),
                 ),
@@ -450,13 +448,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: InputDecoration(
                 labelText: 'Budget Harian Default (Rp)',
                 helperText:
-                    'Saat ini: ${formatRupiah(int.tryParse(_budgetController.text.trim()) ?? 0)}',
+                    'Format: ${formatRupiah(int.tryParse(_budgetController.text.trim()) ?? 0)}',
               ),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 14),
             const Text(
-              'Alat Masak Dimiliki (Master Slug)',
+              'Alat Masak Dimiliki',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
@@ -494,8 +492,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: const Icon(Icons.save_outlined, size: 18),
                 label: Text(
                   widget.controller.isSaving
-                      ? 'Menyimpan Profil...'
-                      : 'Simpan Profil & Target Diet',
+                      ? 'Menyimpan...'
+                      : 'Simpan Profil',
                 ),
               ),
             ),
@@ -529,6 +527,8 @@ class _TargetTile extends StatelessWidget {
         children: <Widget>[
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
@@ -538,8 +538,10 @@ class _TargetTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 13.5,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
@@ -556,11 +558,13 @@ class _ChoicePill extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.expand = false,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -570,7 +574,7 @@ class _ChoicePill extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        alignment: Alignment.center,
+        alignment: expand ? Alignment.center : null,
         decoration: BoxDecoration(
           color: selected ? AppColors.primarySoft : AppColors.surface,
           borderRadius: BorderRadius.circular(12),
@@ -579,13 +583,27 @@ class _ChoicePill extends StatelessWidget {
             width: selected ? 1.5 : 1,
           ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? AppColors.primary : AppColors.textPrimary,
-          ),
+        child: Row(
+          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            if (selected) ...<Widget>[
+              const Icon(Icons.check_rounded, size: 15, color: AppColors.primary),
+              const SizedBox(width: 5),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? AppColors.primary : AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -179,8 +179,9 @@ class _MainShellState extends State<MainShell> {
 
         return Scaffold(
           appBar: AppBar(
+            titleSpacing: 14,
             title: const BrandLogo(
-              subtitle: 'Proporsi Ideal • Gula Terkontrol',
+              subtitle: 'Diet & Kontrol Gula',
             ),
             actions: <Widget>[
               IconButton(
@@ -188,33 +189,37 @@ class _MainShellState extends State<MainShell> {
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                 tooltip: 'Profil Tubuh & Target Gizi',
                 onPressed: _openProfileScreen,
-                icon: const Icon(Icons.monitor_weight_outlined),
+                icon: const Icon(Icons.monitor_weight_outlined, size: 21),
               ),
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.only(right: 10),
                 child: user != null
                     ? OutlinedButton.icon(
                         key: const Key('appbar_account_button'),
                         onPressed: _openAuthScreen,
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(44, 44),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          minimumSize: const Size(44, 38),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
                           side: const BorderSide(color: AppColors.primaryBorder),
                           backgroundColor: AppColors.primarySoft,
                           foregroundColor: AppColors.primary,
                         ),
-                        icon: const Icon(Icons.person_outline_rounded, size: 18),
-                        label: Text(
-                          user.name.split(' ').first,
-                          overflow: TextOverflow.ellipsis,
+                        icon: const Icon(Icons.person_outline_rounded, size: 17),
+                        label: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 72),
+                          child: Text(
+                            user.name.split(' ').first,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       )
                     : ElevatedButton(
                         key: const Key('appbar_login_button'),
                         onPressed: _openAuthScreen,
                         style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(44, 44),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          minimumSize: const Size(44, 38),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
                         ),
                         child: const Text('Masuk'),
                       ),
