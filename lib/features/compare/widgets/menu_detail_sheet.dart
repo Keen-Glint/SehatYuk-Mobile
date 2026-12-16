@@ -78,6 +78,12 @@ Future<void> showMenuDetailSheet(
                                   tone: sugarTone,
                                   showDot: true,
                                 ),
+                              if (menu.sugarGrade != null &&
+                                  menu.sugarGrade!.isNotEmpty)
+                                StatusBadge(
+                                  label: 'Grade ${menu.sugarGrade}',
+                                  tone: sugarTone,
+                                ),
                               if (menu.tag != null && menu.tag!.isNotEmpty)
                                 StatusBadge(
                                   label: menu.tag!,
@@ -163,6 +169,17 @@ Future<void> showMenuDetailSheet(
                                   ),
                               ],
                             ),
+                            if (menu.sumberGizi != null &&
+                                menu.sumberGizi!.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: 8),
+                              Text(
+                                'Sumber: ${menu.sumberGizi}',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

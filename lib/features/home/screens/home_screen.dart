@@ -20,11 +20,15 @@ class HomeScreen extends StatefulWidget {
     required this.homeService,
     required this.onNavigateTab,
     this.onLogMenu,
+    this.onOpenPadangSwap,
+    this.onOpenSugarLabel,
   });
 
   final HomeService homeService;
   final ValueChanged<int> onNavigateTab;
   final Future<void> Function(MenuItem menu)? onLogMenu;
+  final VoidCallback? onOpenPadangSwap;
+  final VoidCallback? onOpenSugarLabel;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -93,6 +97,11 @@ class _HomeScreenState extends State<HomeScreen> {
         children: <Widget>[
           _buildHeroCard(),
           const SizedBox(height: 14),
+          if (widget.onOpenPadangSwap != null ||
+              widget.onOpenSugarLabel != null) ...<Widget>[
+            _buildPadangQuickActions(),
+            const SizedBox(height: 14),
+          ],
           _buildStatsGrid(summary.stats),
           const SizedBox(height: 16),
           _buildCompactBudgetGuideCard(summary.stats.batasTanggalTua),
@@ -157,13 +166,13 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             const StatusBadge(
-              label: 'Proporsi Ideal • Gula Terkontrol',
+              label: 'SehatYuk Padang • Berbasis TKPI',
               tone: BadgeTone.primary,
               showDot: true,
             ),
             const SizedBox(height: 10),
             const Text(
-              'Makan Bergizi & Rendah Gula Sesuai Alat dan Budget',
+              'Diet Sehat & Kontrol Gula Tanpa Anti Kuliner Padang',
               style: TextStyle(
                 fontSize: 18.5,
                 fontWeight: FontWeight.w800,
@@ -173,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Pilih bahan & alat yang ada di rumah dulu, atau cari opsi beli sehat yang pas di kantong.',
+              'Pilih menu dari stok rumah atau opsi cerdas Ampera Padang sesuai target kalori, batas gula, dan budget.',
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
@@ -209,6 +218,37 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildPadangQuickActions() {
+    return Row(
+      children: <Widget>[
+        if (widget.onOpenPadangSwap != null)
+          Expanded(
+            child: _QuickFeatureCard(
+              key: const Key('home_padang_swap_button'),
+              icon: Icons.swap_horiz_rounded,
+              title: 'Tukar Menu Padang',
+              subtitle: 'Setara GOR & Pantai',
+              tone: BadgeTone.amber,
+              onTap: widget.onOpenPadangSwap!,
+            ),
+          ),
+        if (widget.onOpenPadangSwap != null && widget.onOpenSugarLabel != null)
+          const SizedBox(width: 10),
+        if (widget.onOpenSugarLabel != null)
+          Expanded(
+            child: _QuickFeatureCard(
+              key: const Key('home_sugar_label_button'),
+              icon: Icons.qr_code_scanner_rounded,
+              title: 'Cek Label Gula',
+              subtitle: 'Grade A–D Kemasan',
+              tone: BadgeTone.primary,
+              onTap: widget.onOpenSugarLabel!,
+            ),
+          ),
+      ],
     );
   }
 
@@ -282,6 +322,76 @@ class _HomeScreenState extends State<HomeScreen> {
               tone: BadgeTone.rose,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickFeatureCard extends StatelessWidget {
+  const _QuickFeatureCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.tone,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final BadgeTone tone;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (Color bg, Color iconColor) = switch (tone) {
+      BadgeTone.amber => (AppColors.amberBg, AppColors.amberText),
+      _ => (AppColors.primarySoft, AppColors.primary),
+    };
+
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 20, color: iconColor),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

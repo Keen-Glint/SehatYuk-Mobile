@@ -17,11 +17,17 @@ import 'features/habits/screens/habits_screen.dart';
 import 'features/habits/services/habits_service.dart';
 import 'features/home/screens/home_screen.dart';
 import 'features/home/services/home_service.dart';
+import 'features/padang_swap/models/padang_swap_item.dart';
+import 'features/padang_swap/screens/padang_swap_screen.dart';
+import 'features/padang_swap/services/padang_swap_service.dart';
 import 'features/pantry/screens/pantry_screen.dart';
 import 'features/pantry/services/pantry_service.dart';
 import 'features/profile/screens/profile_screen.dart';
 import 'features/profile/services/profile_service.dart';
 import 'features/profile/state/profile_controller.dart';
+import 'features/sugar_label/models/sugar_label_result.dart';
+import 'features/sugar_label/screens/sugar_label_screen.dart';
+import 'features/sugar_label/services/sugar_label_service.dart';
 
 class SehatYukApp extends StatefulWidget {
   const SehatYukApp({
@@ -80,6 +86,8 @@ class _SehatYukAppState extends State<SehatYukApp> {
         dailyLogController: _dailyLogController,
         menuService: MenuService(widget.apiClient),
         habitsService: HabitsService(widget.apiClient),
+        padangSwapService: PadangSwapService(widget.apiClient),
+        sugarLabelService: SugarLabelService(widget.apiClient),
       ),
     );
   }
@@ -95,6 +103,8 @@ class MainShell extends StatefulWidget {
     required this.dailyLogController,
     required this.menuService,
     required this.habitsService,
+    required this.padangSwapService,
+    required this.sugarLabelService,
   });
 
   final AuthController authController;
@@ -104,6 +114,8 @@ class MainShell extends StatefulWidget {
   final DailyLogController dailyLogController;
   final MenuService menuService;
   final HabitsService habitsService;
+  final PadangSwapService padangSwapService;
+  final SugarLabelService sugarLabelService;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -127,6 +139,51 @@ class _MainShellState extends State<MainShell> {
       MaterialPageRoute<void>(
         builder: (BuildContext context) => ProfileScreen(
           controller: widget.profileController,
+        ),
+      ),
+    );
+  }
+
+  void _openPadangSwapScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => PadangSwapScreen(
+          service: widget.padangSwapService,
+          onLogAlternative: (PadangSwapItem item) {
+            return widget.dailyLogController.addFoodLog(
+              menuId: item.alternatifSehat.menuId,
+              namaMakanan: item.alternatifSehat.namaMenu,
+              waktuMakan: item.kategori == 'minuman'
+                  ? 'minuman_camilan'
+                  : 'siang',
+              hargaAktual: 0,
+              porsi: 1.0,
+              kaloriPerPorsi: item.alternatifSehat.kaloriKkal,
+              gulaPerPorsiGram: item.alternatifSehat.gulaGram,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openSugarLabelScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => SugarLabelScreen(
+          service: widget.sugarLabelService,
+          userSugarLimitGram: widget.profileController.targets.batasGulaGram,
+          onLogResult: (SugarLabelResult result) {
+            return widget.dailyLogController.addFoodLog(
+              menuId: null,
+              namaMakanan: result.namaProduk,
+              waktuMakan: 'minuman_camilan',
+              hargaAktual: 0,
+              porsi: 1.0,
+              kaloriPerPorsi: result.totalKaloriKkal,
+              gulaPerPorsiGram: result.totalGulaGram,
+            );
+          },
         ),
       ),
     );
@@ -160,6 +217,8 @@ class _MainShellState extends State<MainShell> {
             homeService: widget.homeService,
             onNavigateTab: _selectTab,
             onLogMenu: _handleQuickLogMenu,
+            onOpenPadangSwap: _openPadangSwapScreen,
+            onOpenSugarLabel: _openSugarLabelScreen,
           ),
           PantryScreen(
             pantryService: widget.pantryService,
@@ -181,7 +240,7 @@ class _MainShellState extends State<MainShell> {
           appBar: AppBar(
             titleSpacing: 14,
             title: const BrandLogo(
-              subtitle: 'Diet & Kontrol Gula',
+              subtitle: 'Padang • Diet & Gula',
             ),
             actions: <Widget>[
               IconButton(

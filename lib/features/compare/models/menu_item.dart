@@ -20,6 +20,8 @@ class MenuItem {
     this.proteinGram,
     this.seratGram,
     this.levelGula,
+    this.sugarGrade,
+    this.sumberGizi,
   });
 
   final int id;
@@ -42,6 +44,8 @@ class MenuItem {
   final double? proteinGram;
   final double? seratGram;
   final String? levelGula; // 'rendah' | 'sedang' | 'tinggi'
+  final String? sugarGrade; // 'A' | 'B' | 'C' | 'D'
+  final String? sumberGizi;
 
   bool get isMasak => kategori == 'masak';
   bool get isWarteg => kategori == 'warteg' || kategori == 'beli_sehat';
@@ -83,6 +87,8 @@ class MenuItem {
       proteinGram: _toNullableDouble(json['protein_gram']),
       seratGram: _toNullableDouble(json['serat_gram']),
       levelGula: (json['level_gula'] as String?)?.trim(),
+      sugarGrade: (json['sugar_grade'] as String?)?.trim(),
+      sumberGizi: (json['sumber_gizi'] as String?)?.trim(),
     );
   }
 

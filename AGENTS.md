@@ -7,8 +7,8 @@ description: Aturan kerja dan standar pengembangan aplikasi Mobile Flutter Sehat
 Dokumen ini menjadi pedoman wajib untuk seluruh pengerjaan aplikasi mobile **SehatYuk** di workspace ini.
 
 > **Penyelarasan Versi:**
-> - **Acuan Domain, Fitur, Rumus & Kontrak Data:** **BRD SehatYuk v3.0** (*Antropometri TB/BB, Diet Gizi, & Pemantau Gula Harian*).
-> - **Acuan Standar Rekayasa, QA, UX & DoD:** **12 Aturan Kerja SehatYuk** (diadaptasi dari dokumen Aturan Kerja v2.2 ke BRD v3.0).
+> - **Acuan Domain, Fitur, Rumus & Kontrak Data:** **BRD SehatYuk Padang v4.0** (*Diet Proporsi Ideal TB/BB, Gizi Kuliner Lokal Padang, & Pemantau Gula Harian*).
+> - **Acuan Standar Rekayasa, QA, UX & DoD:** **12 Aturan Kerja SehatYuk**.
 
 ---
 
@@ -80,9 +80,14 @@ Input `alat_masak` dan `bahan_utama` / `bahan_tersedia` **dilarang memakai free-
 - `level_gula`: `rendah` (≤ 5 g / Hijau), `sedang` (6–15 g / Kuning), `tinggi` (> 15 g / Merah)
 - Konversi visual gula: `1 sendok teh (sdt) ≈ 4 gram gula`.
 
-### 9. Scope Control Ketat (MVP Only)
+### 9. Scope Control Ketat (MVP SehatYuk Padang v4.0)
 - Selalu baca file terkait sebelum mengedit.
-- Tolak seluruh fitur **Out-of-Scope MVP**: pemindaian foto makanan dengan AI kamera, chatbot AI generatif, integrasi smartwatch/timbangan Bluetooth, pelacakan stok per gram/kedaluwarsa, *push notification* latar belakang, konsultasi chat dokter, pembayaran e-commerce katering, dan diagnosis klinis.
+- **In-Scope Tambahan v4.0 (Disepakati Web + Mobile):**
+  1. `POST /api/v1/vision/analyze-meal` (*Snap & Cek Gizi* — Hybrid AI Vision di Backend Laravel + Grounding TKPI Kemenkes RI + Isi Piringku + Grade A–D, diizinkan memakai `image_picker` di Flutter).
+  2. `GET /api/v1/padang/swap-menus` (*Tukar Menu Padang* + *Setara Olahraga Pantai Padang / GOR H. Agus Salim*).
+  3. `POST /api/v1/meal-plan/generate` (*Auto Meal Plan Harian* + ganti per slot waktu makan).
+  4. `POST /api/v1/sugar-label/check` (*Cek Label Gula Kemasan* — Anti Jebakan Sajian + Nutri-Grade A–D).
+- Tolak seluruh fitur **Out-of-Scope**: chatbot AI generatif, integrasi smartwatch/timbangan Bluetooth, pelacakan stok per gram/kedaluwarsa, *push notification* latar belakang, konsultasi chat dokter, pembayaran e-commerce katering, dan diagnosis klinis.
 
 ### 10. Standar 4 State UI & Responsivitas
 - Setiap layar Flutter wajib menangani 4 state secara eksplisit:
