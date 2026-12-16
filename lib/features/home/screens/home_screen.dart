@@ -20,6 +20,7 @@ class HomeScreen extends StatefulWidget {
     required this.homeService,
     required this.onNavigateTab,
     this.onLogMenu,
+    this.onOpenSnapMeal,
     this.onOpenPadangSwap,
     this.onOpenSugarLabel,
   });
@@ -27,6 +28,7 @@ class HomeScreen extends StatefulWidget {
   final HomeService homeService;
   final ValueChanged<int> onNavigateTab;
   final Future<void> Function(MenuItem menu)? onLogMenu;
+  final VoidCallback? onOpenSnapMeal;
   final VoidCallback? onOpenPadangSwap;
   final VoidCallback? onOpenSugarLabel;
 
@@ -97,6 +99,10 @@ class _HomeScreenState extends State<HomeScreen> {
         children: <Widget>[
           _buildHeroCard(),
           const SizedBox(height: 14),
+          if (widget.onOpenSnapMeal != null) ...<Widget>[
+            _buildSnapMealBanner(),
+            const SizedBox(height: 10),
+          ],
           if (widget.onOpenPadangSwap != null ||
               widget.onOpenSugarLabel != null) ...<Widget>[
             _buildPadangQuickActions(),
@@ -216,6 +222,67 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSnapMealBanner() {
+    return Material(
+      color: AppColors.primarySoft,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        key: const Key('home_snap_meal_button'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: widget.onOpenSnapMeal,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.primaryBorder),
+          ),
+          child: const Row(
+            children: <Widget>[
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: AppColors.primary,
+                child: Icon(
+                  Icons.camera_alt_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Snap & Cek Gizi (Foto Piring)',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Foto makanan atau label kemasan • Cek kalori, gula & Isi Piringku',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 6),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.primary,
+              ),
+            ],
+          ),
         ),
       ),
     );

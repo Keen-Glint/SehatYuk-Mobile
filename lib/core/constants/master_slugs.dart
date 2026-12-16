@@ -108,6 +108,19 @@ class MasterSlugs {
     ),
   ];
 
+  static const List<SlugOption> waktuMakan = <SlugOption>[
+    SlugOption(slug: 'pagi', label: 'Pagi'),
+    SlugOption(slug: 'siang', label: 'Siang'),
+    SlugOption(slug: 'malam', label: 'Malam'),
+    SlugOption(slug: 'minuman_camilan', label: 'Minuman / Camilan'),
+  ];
+
+  static final List<String> mealTimeSlugs = waktuMakan
+      .map((SlugOption item) => item.slug)
+      .toList(growable: false);
+
+  static String mealTimeLabel(String slug) => labelFor(slug);
+
   /// Pemetaan slug lama v2.2 agar tetap ramah dibaca saat menerima data dari API v2.2.
   static const Map<String, String> _legacyLabels = <String, String>{
     'beras': 'Beras',
@@ -134,6 +147,7 @@ class MasterSlugs {
     for (final SlugOption item in bahanUtama) item.slug: item.label,
     for (final SlugOption item in tujuanDiet) item.slug: item.label,
     for (final SlugOption item in levelAktivitas) item.slug: item.label,
+    for (final SlugOption item in waktuMakan) item.slug: item.label,
   };
 
   static String labelFor(String slug) {

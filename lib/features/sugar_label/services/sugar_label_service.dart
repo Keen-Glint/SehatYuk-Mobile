@@ -45,12 +45,12 @@ class SugarLabelService {
     }
   }
 
-  /// Klasifikasi Nutri-Grade A–D sederhana berdasarkan total gula per kemasan:
-  /// A: <= 2 g | B: <= 10 g | C: <= 20 g | D: > 20 g
+  /// Klasifikasi Nutri-Grade A–D resmi BRD SehatYuk Padang v4.0:
+  /// A: <= 1,0 g | B: > 1,0 – 5,0 g | C: > 5,0 – 15,0 g | D: > 15,0 g
   static String resolveGrade(double totalGulaGram) {
-    if (totalGulaGram <= 2.0) return 'A';
-    if (totalGulaGram <= 10.0) return 'B';
-    if (totalGulaGram <= 20.0) return 'C';
+    if (totalGulaGram <= 1.0) return 'A';
+    if (totalGulaGram <= 5.0) return 'B';
+    if (totalGulaGram <= 15.0) return 'C';
     return 'D';
   }
 

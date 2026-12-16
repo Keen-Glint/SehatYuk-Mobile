@@ -77,6 +77,76 @@ class ApiClient {
     );
   }
 
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    required String fileField,
+    required List<int> fileBytes,
+    required String filename,
+    Map<String, String> fields = const <String, String>{},
+    bool requiresAuth = true,
+    Duration timeout = const Duration(seconds: 45),
+  }) async {
+    final String normalizedPath = path.startsWith('/') ? path : '/$path';
+    final Uri uri = Uri.parse('$baseUrl$normalizedPath');
+
+    final String? token = await _tokenStorage.readToken();
+    final http.MultipartRequest request = http.MultipartRequest('POST', uri)
+      ..headers['Accept'] = 'application/json'
+      ..fields.addAll(fields)
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          fileField,
+          fileBytes,
+          filename: filename,
+        ),
+      );
+
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+
+    http.Response response;
+    try {
+      final http.StreamedResponse streamed =
+          await _httpClient.send(request).timeout(timeout);
+      response = await http.Response.fromStream(streamed).timeout(timeout);
+    } on TimeoutException {
+      throw const ApiException(
+        message:
+            'Analisis foto melebihi batas waktu. Periksa koneksi internet lalu coba lagi.',
+      );
+    } on SocketException {
+      throw const ApiException(
+        message:
+            'Tidak dapat terhubung ke server SehatYuk. Pastikan backend aktif dan koneksi stabil.',
+      );
+    } on http.ClientException {
+      throw const ApiException(
+        message:
+            'Terjadi gangguan saat mengunggah foto ke server SehatYuk. Silakan coba lagi.',
+      );
+    }
+
+    final Map<String, dynamic> payload = _decodeJsonMap(response.body);
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return payload;
+    }
+
+    if (response.statusCode == 401 && requiresAuth && onUnauthorized != null) {
+      await onUnauthorized!();
+    }
+
+    final String message = _extractErrorMessage(response.statusCode, payload);
+    final Map<String, List<String>> fieldErrors = _extractFieldErrors(payload);
+
+    throw ApiException(
+      message: message,
+      statusCode: response.statusCode,
+      fieldErrors: fieldErrors,
+    );
+  }
+
   Future<Map<String, dynamic>> _request({
     required String method,
     required String path,

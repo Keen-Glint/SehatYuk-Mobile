@@ -22,6 +22,7 @@ class MenuItem {
     this.levelGula,
     this.sugarGrade,
     this.sumberGizi,
+    this.isPadangLocal = false,
   });
 
   final int id;
@@ -46,6 +47,7 @@ class MenuItem {
   final String? levelGula; // 'rendah' | 'sedang' | 'tinggi'
   final String? sugarGrade; // 'A' | 'B' | 'C' | 'D'
   final String? sumberGizi;
+  final bool isPadangLocal;
 
   bool get isMasak => kategori == 'masak';
   bool get isWarteg => kategori == 'warteg' || kategori == 'beli_sehat';
@@ -89,7 +91,18 @@ class MenuItem {
       levelGula: (json['level_gula'] as String?)?.trim(),
       sugarGrade: (json['sugar_grade'] as String?)?.trim(),
       sumberGizi: (json['sumber_gizi'] as String?)?.trim(),
+      isPadangLocal: _toBool(json['is_padang_local']),
     );
+  }
+
+  static bool _toBool(Object? value) {
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    if (value is String) {
+      final String normalized = value.trim().toLowerCase();
+      return normalized == 'true' || normalized == '1';
+    }
+    return false;
   }
 
   static int _toInt(Object? value) {

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:sehatyuk_mobile/core/network/api_client.dart';
 import 'package:sehatyuk_mobile/core/storage/token_storage.dart';
+import 'package:sehatyuk_mobile/features/compare/models/menu_item.dart';
 import 'package:sehatyuk_mobile/features/padang_swap/screens/padang_swap_screen.dart';
 import 'package:sehatyuk_mobile/features/padang_swap/services/padang_swap_service.dart';
 import 'package:sehatyuk_mobile/features/sugar_label/models/sugar_label_result.dart';
@@ -75,6 +76,28 @@ void main() {
       );
       expect(tehTawar.sugarGrade, 'A');
       expect(tehTawar.peringatanSajian, isNull);
+    });
+
+    test('ambang batas sugar_grade A-D dan is_padang_local sesuai BRD v4.0', () {
+      expect(SugarLabelService.resolveGrade(0.0), 'A');
+      expect(SugarLabelService.resolveGrade(1.0), 'A');
+      expect(SugarLabelService.resolveGrade(1.1), 'B');
+      expect(SugarLabelService.resolveGrade(5.0), 'B');
+      expect(SugarLabelService.resolveGrade(5.1), 'C');
+      expect(SugarLabelService.resolveGrade(15.0), 'C');
+      expect(SugarLabelService.resolveGrade(15.1), 'D');
+
+      final MenuItem padangMenu = MenuItem.fromJson(<String, dynamic>{
+        'id': 99,
+        'nama_menu': 'Asam Padeh Ikan Tongkol',
+        'kategori_penyajian': 'beli_sehat',
+        'estimasi_harga': 18000,
+        'is_padang_local': true,
+        'sugar_grade': 'A',
+        'sumber_gizi': 'TKPI Kemenkes RI',
+      });
+      expect(padangMenu.isPadangLocal, isTrue);
+      expect(padangMenu.sugarGrade, 'A');
     });
   });
 

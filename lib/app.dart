@@ -28,6 +28,8 @@ import 'features/profile/state/profile_controller.dart';
 import 'features/sugar_label/models/sugar_label_result.dart';
 import 'features/sugar_label/screens/sugar_label_screen.dart';
 import 'features/sugar_label/services/sugar_label_service.dart';
+import 'features/vision/screens/snap_meal_screen.dart';
+import 'features/vision/services/vision_service.dart';
 
 class SehatYukApp extends StatefulWidget {
   const SehatYukApp({
@@ -88,6 +90,7 @@ class _SehatYukAppState extends State<SehatYukApp> {
         habitsService: HabitsService(widget.apiClient),
         padangSwapService: PadangSwapService(widget.apiClient),
         sugarLabelService: SugarLabelService(widget.apiClient),
+        visionService: VisionService(widget.apiClient),
       ),
     );
   }
@@ -105,6 +108,7 @@ class MainShell extends StatefulWidget {
     required this.habitsService,
     required this.padangSwapService,
     required this.sugarLabelService,
+    required this.visionService,
   });
 
   final AuthController authController;
@@ -116,6 +120,7 @@ class MainShell extends StatefulWidget {
   final HabitsService habitsService;
   final PadangSwapService padangSwapService;
   final SugarLabelService sugarLabelService;
+  final VisionService visionService;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -189,6 +194,37 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  void _openSnapMealScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => SnapMealScreen(
+          service: widget.visionService,
+          onLogAnalyzedMeal: ({
+            required String namaMakanan,
+            required String waktuMakan,
+            required double porsi,
+            required int kaloriAktual,
+            required double gulaAktualGram,
+            required double proteinAktualGram,
+          }) {
+            final String label = porsi == 1.0
+                ? namaMakanan
+                : '$namaMakanan (${porsi % 1 == 0 ? porsi.toInt() : porsi}x)';
+            return widget.dailyLogController.addFoodLog(
+              menuId: null,
+              namaMakanan: label,
+              waktuMakan: waktuMakan,
+              hargaAktual: 0,
+              porsi: 1.0,
+              kaloriPerPorsi: kaloriAktual,
+              gulaPerPorsiGram: gulaAktualGram,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   void _selectTab(int index) {
     setState(() {
       _selectedIndex = index;
@@ -217,6 +253,7 @@ class _MainShellState extends State<MainShell> {
             homeService: widget.homeService,
             onNavigateTab: _selectTab,
             onLogMenu: _handleQuickLogMenu,
+            onOpenSnapMeal: _openSnapMealScreen,
             onOpenPadangSwap: _openPadangSwapScreen,
             onOpenSugarLabel: _openSugarLabelScreen,
           ),

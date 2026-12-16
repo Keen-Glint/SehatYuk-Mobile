@@ -84,6 +84,11 @@ Future<void> showMenuDetailSheet(
                                   label: 'Grade ${menu.sugarGrade}',
                                   tone: sugarTone,
                                 ),
+                              if (menu.isPadangLocal)
+                                const StatusBadge(
+                                  label: 'Kuliner Padang',
+                                  tone: BadgeTone.primary,
+                                ),
                               if (menu.tag != null && menu.tag!.isNotEmpty)
                                 StatusBadge(
                                   label: menu.tag!,
