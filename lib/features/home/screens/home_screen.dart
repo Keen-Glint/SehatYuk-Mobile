@@ -23,6 +23,7 @@ class HomeScreen extends StatefulWidget {
     this.onOpenSnapMeal,
     this.onOpenPadangSwap,
     this.onOpenSugarLabel,
+    this.onOpenMealPlan,
   });
 
   final HomeService homeService;
@@ -31,6 +32,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback? onOpenSnapMeal;
   final VoidCallback? onOpenPadangSwap;
   final VoidCallback? onOpenSugarLabel;
+  final VoidCallback? onOpenMealPlan;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -106,6 +108,10 @@ class _HomeScreenState extends State<HomeScreen> {
           if (widget.onOpenPadangSwap != null ||
               widget.onOpenSugarLabel != null) ...<Widget>[
             _buildPadangQuickActions(),
+            const SizedBox(height: 10),
+          ],
+          if (widget.onOpenMealPlan != null) ...<Widget>[
+            _buildMealPlanBanner(),
             const SizedBox(height: 14),
           ],
           _buildStatsGrid(summary.stats),
@@ -280,6 +286,67 @@ class _HomeScreenState extends State<HomeScreen> {
               Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMealPlanBanner() {
+    return Material(
+      color: AppColors.emeraldBg,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        key: const Key('home_meal_plan_button'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: widget.onOpenMealPlan,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.emeraldBorder),
+          ),
+          child: const Row(
+            children: <Widget>[
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: AppColors.emeraldText,
+                child: Icon(
+                  Icons.calendar_month_rounded,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Auto Meal Plan Harian',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Susun paket Pagi–Malam + ganti menu per slot sesuai target',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 6),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.emeraldText,
               ),
             ],
           ),

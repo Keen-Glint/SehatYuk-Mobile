@@ -30,6 +30,9 @@ import 'features/sugar_label/screens/sugar_label_screen.dart';
 import 'features/sugar_label/services/sugar_label_service.dart';
 import 'features/vision/screens/snap_meal_screen.dart';
 import 'features/vision/services/vision_service.dart';
+import 'features/meal_plan/models/meal_plan.dart';
+import 'features/meal_plan/screens/meal_plan_screen.dart';
+import 'features/meal_plan/services/meal_plan_service.dart';
 
 class SehatYukApp extends StatefulWidget {
   const SehatYukApp({
@@ -91,6 +94,7 @@ class _SehatYukAppState extends State<SehatYukApp> {
         padangSwapService: PadangSwapService(widget.apiClient),
         sugarLabelService: SugarLabelService(widget.apiClient),
         visionService: VisionService(widget.apiClient),
+        mealPlanService: MealPlanService(widget.apiClient),
       ),
     );
   }
@@ -109,6 +113,7 @@ class MainShell extends StatefulWidget {
     required this.padangSwapService,
     required this.sugarLabelService,
     required this.visionService,
+    required this.mealPlanService,
   });
 
   final AuthController authController;
@@ -121,6 +126,7 @@ class MainShell extends StatefulWidget {
   final PadangSwapService padangSwapService;
   final SugarLabelService sugarLabelService;
   final VisionService visionService;
+  final MealPlanService mealPlanService;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -225,6 +231,32 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  void _openMealPlanScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => MealPlanScreen(
+          service: widget.mealPlanService,
+          defaultBudgetHarian:
+              widget.profileController.profile.budgetHarianDefault,
+          targetKaloriHarian:
+              widget.profileController.targets.targetKaloriKkal,
+          batasGulaGram: widget.profileController.targets.batasGulaGram,
+          onLogSlot: (String slot, MealPlanSlotItem item) {
+            return widget.dailyLogController.addFoodLog(
+              menuId: item.id > 0 && item.id < 1000 ? item.id : null,
+              namaMakanan: item.namaMenu,
+              waktuMakan: slot,
+              hargaAktual: item.estimasiHarga,
+              porsi: 1.0,
+              kaloriPerPorsi: item.kaloriKkal,
+              gulaPerPorsiGram: item.gulaGram,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   void _selectTab(int index) {
     setState(() {
       _selectedIndex = index;
@@ -256,6 +288,7 @@ class _MainShellState extends State<MainShell> {
             onOpenSnapMeal: _openSnapMealScreen,
             onOpenPadangSwap: _openPadangSwapScreen,
             onOpenSugarLabel: _openSugarLabelScreen,
+            onOpenMealPlan: _openMealPlanScreen,
           ),
           PantryScreen(
             pantryService: widget.pantryService,
