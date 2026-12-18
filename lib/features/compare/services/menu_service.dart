@@ -19,7 +19,10 @@ class MenuService {
       query['search'] = search.trim();
     }
     if (kategori != null && kategori.trim().isNotEmpty) {
-      query['kategori'] = kategori.trim();
+      final String normalized = kategori.trim() == 'warteg'
+          ? 'beli_sehat'
+          : kategori.trim();
+      query['kategori_penyajian'] = normalized;
     }
     if (alatMasak != null && alatMasak.trim().isNotEmpty) {
       query['alat_masak'] = alatMasak.trim();

@@ -17,10 +17,20 @@ class HomeStats {
   final int batasTanggalTua;
 
   factory HomeStats.fromJson(Map<String, dynamic> json) {
+    final int totalAktif = _asInt(json['total_menu_aktif']);
+    final int totalMasak = _asInt(json['total_menu_masak']);
+    final int derivedBeli =
+        totalAktif >= totalMasak ? (totalAktif - totalMasak) : 0;
+    final int totalWarteg = json.containsKey('total_menu_warteg')
+        ? _asInt(json['total_menu_warteg'])
+        : json.containsKey('total_menu_beli_sehat')
+            ? _asInt(json['total_menu_beli_sehat'])
+            : derivedBeli;
+
     return HomeStats(
-      totalMenuAktif: _asInt(json['total_menu_aktif']),
-      totalMenuMasak: _asInt(json['total_menu_masak']),
-      totalMenuWarteg: _asInt(json['total_menu_warteg']),
+      totalMenuAktif: totalAktif,
+      totalMenuMasak: totalMasak,
+      totalMenuWarteg: totalWarteg,
       totalArtikelTerbit: _asInt(json['total_artikel_terbit']),
       batasTanggalTua: _asInt(json['batas_tanggal_tua'], fallback: 15000),
     );

@@ -55,14 +55,42 @@ class RecommendationResult {
             ? json['tiers'] as Map<String, dynamic>
             : const <String, dynamic>{};
 
+    final String fallbackNotice =
+        (json['fallback_notice'] as String?)?.trim() ?? '';
+    final String primaryTier =
+        (json['primary_tier'] as String?)?.trim() ?? 'tier_3';
+    final List<MenuItem> tier1 = _parseMenuList(
+      tiersJson['tier_1_bikin_sendiri'] ?? tiersJson['tier_1_siap_masak'],
+    );
+    final List<MenuItem> tier2 = _parseMenuList(
+      tiersJson['tier_2_tambah_bahan'] ?? tiersJson['tier_2_beli_tambahan'],
+    );
+    final List<MenuItem> tier3 = _parseMenuList(
+      tiersJson['tier_3_beli_sehat'] ?? tiersJson['tier_3_terpaksa_beli'],
+    );
+
+    final ReadinessSummary readiness = readinessJson.isNotEmpty
+        ? ReadinessSummary.fromJson(readinessJson)
+        : ReadinessSummary(
+            statusCode: primaryTier,
+            headline: switch (primaryTier) {
+              'tier_1' => 'Siap Masak dari Stokmu (${tier1.length} menu)',
+              'tier_2' => 'Butuh Tambah Sedikit Bahan (${tier2.length} menu)',
+              _ => 'Rekomendasi Beli Sehat (${tier3.length} menu)',
+            },
+            description: fallbackNotice.isNotEmpty
+                ? fallbackNotice
+                : 'Ditemukan ${tier1.length} menu siap masak, ${tier2.length} menu tambah bahan, dan ${tier3.length} opsi beli sehat.',
+          );
+
     return RecommendationResult(
       budgetStatus: (json['budget_status'] as String?)?.trim() ?? 'safe',
       sisaAnggaran: _asInt(json['sisa_anggaran']),
-      primaryTier: (json['primary_tier'] as String?)?.trim() ?? 'tier_3',
-      readiness: ReadinessSummary.fromJson(readinessJson),
-      tier1SiapMasak: _parseMenuList(tiersJson['tier_1_siap_masak']),
-      tier2BeliTambahan: _parseMenuList(tiersJson['tier_2_beli_tambahan']),
-      tier3TerpaksaBeli: _parseMenuList(tiersJson['tier_3_terpaksa_beli']),
+      primaryTier: primaryTier,
+      readiness: readiness,
+      tier1SiapMasak: tier1,
+      tier2BeliTambahan: tier2,
+      tier3TerpaksaBeli: tier3,
     );
   }
 
