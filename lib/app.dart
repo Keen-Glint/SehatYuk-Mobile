@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/network/api_client.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/app_motion.dart';
 import 'core/widgets/brand_logo.dart';
 import 'core/widgets/state_views.dart';
 import 'features/auth/models/auth_user.dart';
@@ -147,7 +148,8 @@ class _MainShellState extends State<MainShell> {
 
   void _openProfileScreen() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      buildOriginRoute<void>(
+        alignment: Alignment.topRight,
         builder: (BuildContext context) => ProfileScreen(
           controller: widget.profileController,
         ),
@@ -157,7 +159,7 @@ class _MainShellState extends State<MainShell> {
 
   void _openPadangSwapScreen() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      buildOriginRoute<void>(
         builder: (BuildContext context) => PadangSwapScreen(
           service: widget.padangSwapService,
           onLogAlternative: (PadangSwapItem item) {
@@ -180,7 +182,7 @@ class _MainShellState extends State<MainShell> {
 
   void _openSugarLabelScreen() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      buildOriginRoute<void>(
         builder: (BuildContext context) => SugarLabelScreen(
           service: widget.sugarLabelService,
           userSugarLimitGram: widget.profileController.targets.batasGulaGram,
@@ -202,7 +204,7 @@ class _MainShellState extends State<MainShell> {
 
   void _openSnapMealScreen() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      buildOriginRoute<void>(
         builder: (BuildContext context) => SnapMealScreen(
           service: widget.visionService,
           onLogAnalyzedMeal: ({
@@ -233,7 +235,7 @@ class _MainShellState extends State<MainShell> {
 
   void _openMealPlanScreen() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      buildOriginRoute<void>(
         builder: (BuildContext context) => MealPlanScreen(
           service: widget.mealPlanService,
           defaultBudgetHarian:

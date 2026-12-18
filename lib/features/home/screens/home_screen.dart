@@ -5,6 +5,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/nutrition_utils.dart';
+import '../../../core/widgets/app_motion.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../compare/models/menu_item.dart';
@@ -99,22 +100,22 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
-          _buildHeroCard(),
+          StaggeredFadeSlide(index: 0, child: _buildHeroCard()),
           const SizedBox(height: 14),
           if (widget.onOpenSnapMeal != null) ...<Widget>[
-            _buildSnapMealBanner(),
+            StaggeredFadeSlide(index: 1, child: _buildSnapMealBanner()),
             const SizedBox(height: 10),
           ],
           if (widget.onOpenPadangSwap != null ||
               widget.onOpenSugarLabel != null) ...<Widget>[
-            _buildPadangQuickActions(),
+            StaggeredFadeSlide(index: 2, child: _buildPadangQuickActions()),
             const SizedBox(height: 10),
           ],
           if (widget.onOpenMealPlan != null) ...<Widget>[
-            _buildMealPlanBanner(),
+            StaggeredFadeSlide(index: 3, child: _buildMealPlanBanner()),
             const SizedBox(height: 14),
           ],
-          _buildStatsGrid(summary.stats),
+          StaggeredFadeSlide(index: 4, child: _buildStatsGrid(summary.stats)),
           const SizedBox(height: 16),
           _buildCompactBudgetGuideCard(summary.stats.batasTanggalTua),
           const SizedBox(height: 20),
@@ -234,8 +235,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildSnapMealBanner() {
-    return Material(
-      color: AppColors.primarySoft,
+    return PressableScale(
+      child: Material(
+        color: AppColors.primarySoft,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         key: const Key('home_snap_meal_button'),
@@ -291,12 +293,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
   Widget _buildMealPlanBanner() {
-    return Material(
-      color: AppColors.emeraldBg,
+    return PressableScale(
+      child: Material(
+        color: AppColors.emeraldBg,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         key: const Key('home_meal_plan_button'),
@@ -352,6 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -360,26 +365,30 @@ class _HomeScreenState extends State<HomeScreen> {
       children: <Widget>[
         if (widget.onOpenPadangSwap != null)
           Expanded(
-            child: _QuickFeatureCard(
-              key: const Key('home_padang_swap_button'),
-              icon: Icons.swap_horiz_rounded,
-              title: 'Tukar Menu Padang',
-              subtitle: 'Setara GOR & Pantai',
-              tone: BadgeTone.amber,
-              onTap: widget.onOpenPadangSwap!,
+            child: PressableScale(
+              child: _QuickFeatureCard(
+                key: const Key('home_padang_swap_button'),
+                icon: Icons.swap_horiz_rounded,
+                title: 'Tukar Menu Padang',
+                subtitle: 'Setara GOR & Pantai',
+                tone: BadgeTone.amber,
+                onTap: widget.onOpenPadangSwap!,
+              ),
             ),
           ),
         if (widget.onOpenPadangSwap != null && widget.onOpenSugarLabel != null)
           const SizedBox(width: 10),
         if (widget.onOpenSugarLabel != null)
           Expanded(
-            child: _QuickFeatureCard(
-              key: const Key('home_sugar_label_button'),
-              icon: Icons.qr_code_scanner_rounded,
-              title: 'Cek Label Gula',
-              subtitle: 'Grade A–D Kemasan',
-              tone: BadgeTone.primary,
-              onTap: widget.onOpenSugarLabel!,
+            child: PressableScale(
+              child: _QuickFeatureCard(
+                key: const Key('home_sugar_label_button'),
+                icon: Icons.qr_code_scanner_rounded,
+                title: 'Cek Label Gula',
+                subtitle: 'Grade A–D Kemasan',
+                tone: BadgeTone.primary,
+                onTap: widget.onOpenSugarLabel!,
+              ),
             ),
           ),
       ],

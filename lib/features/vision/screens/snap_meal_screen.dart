@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/constants/master_slugs.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_motion.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../models/vision_analysis.dart';
 import '../services/vision_service.dart';
@@ -236,7 +237,7 @@ class _SnapMealScreenState extends State<SnapMealScreen> {
           ],
           if (_result != null && !_isAnalyzing) ...<Widget>[
             const SizedBox(height: 16),
-            _buildResultSection(_result!),
+            StaggeredFadeSlide(index: 0, child: _buildResultSection(_result!)),
           ],
         ],
       ),

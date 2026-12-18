@@ -5,6 +5,7 @@ import '../../../core/constants/master_slugs.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/app_motion.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../models/meal_plan.dart';
 import '../services/meal_plan_service.dart';
@@ -240,12 +241,15 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
           ],
           if (_result != null && !_isLoadingAll) ...<Widget>[
             const SizedBox(height: 16),
-            _buildSummaryCard(_result!),
+            StaggeredFadeSlide(index: 0, child: _buildSummaryCard(_result!)),
             const SizedBox(height: 12),
-            ...MealPlanResult.slotOrder.map(
-              (String slot) => Padding(
+            ...MealPlanResult.slotOrder.asMap().entries.map(
+              (MapEntry<int, String> entry) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: _buildSlotCard(slot, _result!.plan[slot]),
+                child: StaggeredFadeSlide(
+                  index: entry.key + 1,
+                  child: _buildSlotCard(entry.value, _result!.plan[entry.value]),
+                ),
               ),
             ),
             const SizedBox(height: 4),
