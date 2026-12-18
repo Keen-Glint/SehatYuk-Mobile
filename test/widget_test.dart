@@ -217,7 +217,7 @@ void main() {
           if (path.endsWith('/home-summary')) {
             return http.Response(_mockHomeSummaryJson(), 200);
           }
-          if (path.endsWith('/recommendations/preview')) {
+          if (path.endsWith('/recommendations/diet')) {
             return http.Response(_mockRecommendationJson(), 200);
           }
           if (path.endsWith('/menus')) {

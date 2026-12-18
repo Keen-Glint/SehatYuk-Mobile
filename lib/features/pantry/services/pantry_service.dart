@@ -71,12 +71,13 @@ class PantryService {
     required int sisaAnggaran,
   }) async {
     final Map<String, dynamic> response = await _apiClient.post(
-      '/recommendations/preview',
+      '/recommendations/diet',
       body: <String, Object?>{
         'alat_masak': alatMasak,
         'bahan_tersedia': bahanTersedia,
         'sisa_anggaran': sisaAnggaran,
       },
+      requiresAuth: true,
     );
 
     final Object? data = response['data'];

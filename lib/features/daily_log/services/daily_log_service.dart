@@ -232,8 +232,8 @@ class DailyLogService {
 
     if (isAuthenticated) {
       try {
-        final Map<String, dynamic> response = await _apiClient.post(
-          '/daily-logs',
+        final Map<String, dynamic> response = await _apiClient.put(
+          '/daily-logs/today',
           body: <String, Object?>{
             'tanggal': record.tanggal,
             'berat_badan_hari_ini': record.beratBadanHariIni,
